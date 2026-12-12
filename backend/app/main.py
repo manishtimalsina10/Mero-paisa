@@ -11,6 +11,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.budgets.router import router as budgets_router
 from app.modules.categories.router import router as categories_router
 from app.modules.loans.router import router as loans_router
+from app.modules.messaging.router import router as messaging_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.payment_methods.router import router as payment_methods_router
 from app.modules.reports.dashboard_router import router as dashboard_router
@@ -60,6 +61,7 @@ def create_app() -> FastAPI:
         dashboard_router,
         notifications_router,
         voice_router,
+        messaging_router,
     ):
         app.include_router(router)
 

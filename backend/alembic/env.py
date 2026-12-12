@@ -14,6 +14,7 @@ from app.modules.budgets import models as budgets_models  # noqa: F401
 from app.modules.categories import models as categories_models  # noqa: F401
 from app.modules.idempotency import models as idempotency_models  # noqa: F401
 from app.modules.loans import models as loans_models  # noqa: F401
+from app.modules.messaging import models as messaging_models  # noqa: F401
 from app.modules.notifications import models as notifications_models  # noqa: F401
 from app.modules.payment_methods import models as payment_methods_models  # noqa: F401
 from app.modules.transactions import models as transactions_models  # noqa: F401

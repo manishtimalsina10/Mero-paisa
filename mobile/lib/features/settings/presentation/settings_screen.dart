@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../messaging/presentation/messaging_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -97,6 +98,12 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/reports'),
           ),
+          ListTile(
+            leading: const Icon(Icons.chat_outlined),
+            title: Text(l10n.connectMessagingBot),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showConnectMessagingBotDialog(context, ref),
+          ),
           const Divider(),
           ListTile(
             title: Text(l10n.theme),
@@ -116,6 +123,44 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _confirmDeleteAccount(context, ref),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _showConnectMessagingBotDialog(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final linkCodeFuture = ref.read(messagingApiProvider).createLinkCode();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.connectMessagingBotTitle),
+        content: FutureBuilder(
+          future: linkCodeFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const SizedBox(height: 80, child: Center(child: CircularProgressIndicator()));
+            }
+            if (snapshot.hasError) {
+              return Text(l10n.couldNotGetLinkCode(snapshot.error.toString()));
+            }
+            final linkCode = snapshot.data!;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SelectableText(
+                  linkCode.code,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold, letterSpacing: 4),
+                ),
+                const SizedBox(height: 12),
+                Text(l10n.connectMessagingBotInstructions(linkCode.expiresInMinutes)),
+              ],
+            );
+          },
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.ok))],
       ),
     );
   }

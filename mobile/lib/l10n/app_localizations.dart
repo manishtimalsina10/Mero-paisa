@@ -158,6 +158,30 @@ abstract class AppLocalizations {
   /// **'Continue as guest'**
   String get continueAsGuest;
 
+  /// No description provided for @connectMessagingBot.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Viber/WhatsApp'**
+  String get connectMessagingBot;
+
+  /// No description provided for @connectMessagingBotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Viber/WhatsApp'**
+  String get connectMessagingBotTitle;
+
+  /// No description provided for @connectMessagingBotInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this code to the Mero Paisa bot on Viber or WhatsApp, then you can log transactions just by texting it (e.g. \"50 ko chiya\"). Code expires in {minutes} minutes.'**
+  String connectMessagingBotInstructions(int minutes);
+
+  /// No description provided for @couldNotGetLinkCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get a code: {error}'**
+  String couldNotGetLinkCode(String error);
+
   /// No description provided for @serverWakingUpHint.
   ///
   /// In en, this message translates to:

@@ -40,6 +40,22 @@ class AppLocalizationsNe extends AppLocalizations {
   String get continueAsGuest => 'अतिथिको रूपमा जारी राख्नुहोस्';
 
   @override
+  String get connectMessagingBot => 'भाइबर/ह्वाट्सएप जडान गर्नुहोस्';
+
+  @override
+  String get connectMessagingBotTitle => 'भाइबर/ह्वाट्सएप जडान गर्नुहोस्';
+
+  @override
+  String connectMessagingBotInstructions(int minutes) {
+    return 'यो कोड भाइबर वा ह्वाट्सएपमा मेरो पैसा बटलाई पठाउनुहोस्, त्यसपछि तपाईं टेक्स्ट गरेर मात्र कारोबार थप्न सक्नुहुन्छ (जस्तै \"५० को चिया\")। कोड $minutes मिनेटमा समाप्त हुन्छ।';
+  }
+
+  @override
+  String couldNotGetLinkCode(String error) {
+    return 'कोड प्राप्त गर्न सकिएन: $error';
+  }
+
+  @override
   String get serverWakingUpHint =>
       'सर्भर निष्क्रिय भएपछि ब्युँझिंदै हुन सक्छ -- यसमा एक मिनेटसम्म लाग्न सक्छ।';
 

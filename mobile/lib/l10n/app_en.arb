@@ -12,6 +12,16 @@
   "createAccount": "Create account",
   "dontHaveAccountSignUp": "Don't have an account? Sign up",
   "continueAsGuest": "Continue as guest",
+  "connectMessagingBot": "Connect Viber/WhatsApp",
+  "connectMessagingBotTitle": "Connect Viber/WhatsApp",
+  "connectMessagingBotInstructions": "Send this code to the Mero Paisa bot on Viber or WhatsApp, then you can log transactions just by texting it (e.g. \"50 ko chiya\"). Code expires in {minutes} minutes.",
+  "@connectMessagingBotInstructions": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "couldNotGetLinkCode": "Could not get a code: {error}",
+  "@couldNotGetLinkCode": {
+    "placeholders": { "error": { "type": "String" } }
+  },
   "serverWakingUpHint": "The server may be waking up after being idle -- this can take up to a minute.",
   "errorInvalidEmail": "Enter a valid email",
   "errorPasswordTooShort": "Password must be at least 8 characters",

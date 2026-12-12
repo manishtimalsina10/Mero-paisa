@@ -40,6 +40,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueAsGuest => 'Continue as guest';
 
   @override
+  String get connectMessagingBot => 'Connect Viber/WhatsApp';
+
+  @override
+  String get connectMessagingBotTitle => 'Connect Viber/WhatsApp';
+
+  @override
+  String connectMessagingBotInstructions(int minutes) {
+    return 'Send this code to the Mero Paisa bot on Viber or WhatsApp, then you can log transactions just by texting it (e.g. \"50 ko chiya\"). Code expires in $minutes minutes.';
+  }
+
+  @override
+  String couldNotGetLinkCode(String error) {
+    return 'Could not get a code: $error';
+  }
+
+  @override
   String get serverWakingUpHint =>
       'The server may be waking up after being idle -- this can take up to a minute.';
 

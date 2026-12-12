@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     speech_provider: str = "noop"
     google_speech_api_key: str = ""
 
+    viber_bot_auth_token: str = ""
+    whatsapp_verify_token: str = ""
+    whatsapp_access_token: str = ""
+    whatsapp_phone_number_id: str = ""
+    whatsapp_app_secret: str = ""
+
     cors_allow_origins: str = "*"
 
     @property
