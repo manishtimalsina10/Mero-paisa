@@ -18,7 +18,7 @@ services:
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
         value: "30"
       - key: REFRESH_TOKEN_EXPIRE_DAYS
-        value: "30"
+        value: "365"
       - key: STORAGE_PROVIDER
         value: local
       - key: STORAGE_LOCAL_PATH

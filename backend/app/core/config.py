@@ -11,7 +11,11 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "change-me"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
-    refresh_token_expire_days: int = 30
+    # A year, not 30 days: the token rolls forward on every refresh, so in
+    # practice this only matters if the app goes unopened for this long --
+    # the intent is "stay logged in until the user logs out", not a short
+    # session window.
+    refresh_token_expire_days: int = 365
 
     storage_provider: str = "local"  # "local" (dev) or "s3" (MinIO/Backblaze B2/Cloudflare R2)
     storage_local_path: str = "./var/attachments"
