@@ -6,6 +6,11 @@ keyword/regex approach is predictable, fast, free, and easy to extend as new
 phrasings are reported by real users. The result is always a *suggestion*;
 the mobile app shows it in an editable preview and the backend never saves a
 transaction from this alone (see voice/router.py).
+
+Keyword lists cover both Devanagari script and *romanized* Nepali (e.g.
+"kharcha", "chiya khaja"), since on-device speech recognition and users
+typing in Latin script both produce romanized text in practice, not just
+Devanagari.
 """
 
 import re
@@ -13,19 +18,40 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
-EXPENSE_KEYWORDS = ["spent", "spend", "paid", "खर्च", "तिरेँ", "तिरें"]
-INCOME_KEYWORDS = ["received", "earned", "salary", "income", "पाएँ", "पाएं", "आम्दानी", "तलब"]
+EXPENSE_KEYWORDS = [
+    "spent", "spend", "paid", "खर्च", "तिरेँ", "तिरें",
+    "kharcha", "kharch", "khrcha", "tirey", "tire", "tireko",
+    # "gave" (दिए/दियो) -- money handed to someone is a cash outflow, i.e. an
+    # expense in transaction terms (voice entry doesn't create loan records).
+    "diye", "diyo", "dinu bhayo",
+]
+INCOME_KEYWORDS = [
+    "received", "earned", "salary", "income", "पाएँ", "पाएं", "आम्दानी", "तलब",
+    "aamdani", "aaya", "talab", "paye", "payo",
+    # "came" (आयो/आए) -- as in "paisa aayo" / "<person> bata aayo", money
+    # arriving from someone.
+    "aayo", "ayo",
+]
 
-TODAY_WORDS = ["today", "आज"]
-YESTERDAY_WORDS = ["yesterday", "हिजो"]
+TODAY_WORDS = ["today", "आज", "aaja"]
+YESTERDAY_WORDS = ["yesterday", "हिजो", "hijo"]
 
 CATEGORY_KEYWORDS: dict[str, list[str]] = {
-    "Food": ["lunch", "dinner", "breakfast", "food", "खाना", "खानामा"],
-    "Transportation": ["taxi", "bus", "fuel", "petrol", "पेट्रोल", "भाडा"],
-    "Bills": ["electricity", "bill", "बिजुली", "बिल"],
-    "Shopping": ["shopping", "clothes", "किनमेल"],
-    "Health": ["medicine", "doctor", "hospital", "औषधि", "अस्पताल"],
-    "Salary": ["salary", "तलब"],
+    "Food": [
+        "lunch", "dinner", "breakfast", "food", "खाना", "खानामा",
+        "khana", "khaja", "khajaa", "chiya", "nasta", "bhat", "khaana",
+    ],
+    "Transportation": [
+        "taxi", "bus", "fuel", "petrol", "पेट्रोल", "भाडा",
+        "bhada", "bhara", "tel",
+    ],
+    "Bills": ["electricity", "bill", "बिजुली", "बिल", "bijuli"],
+    "Shopping": ["shopping", "clothes", "किनमेल", "kinmel"],
+    "Health": [
+        "medicine", "doctor", "hospital", "औषधि", "अस्पताल",
+        "ausadhi", "aaushadi", "aspatal",
+    ],
+    "Salary": ["salary", "तलब", "talab"],
 }
 
 # Matches "500", "500.50", "रु. 500", "NPR 500", "1,500" -- after Devanagari
@@ -43,8 +69,8 @@ def _normalize_digits(text: str) -> str:
 # Nepali informal multipliers sometimes used instead of writing the full number,
 # e.g. "पन्ध्र सय" (fifteen hundred) = 1500. Only "सय" (hundred) and "हजार"
 # (thousand) are handled; anything else falls through to a plain digit match.
-_HUNDRED_WORDS = ["सय"]
-_THOUSAND_WORDS = ["हजार"]
+_HUNDRED_WORDS = ["सय", "saya", "say"]
+_THOUSAND_WORDS = ["हजार", "hajar"]
 
 
 @dataclass
@@ -104,11 +130,20 @@ def parse_transcript(text: str, today: date | None = None) -> ParsedTransaction:
     text_lower = text.lower()
 
     amount = _extract_amount(text)
-    type_ = _extract_type(text_lower)
+    explicit_type = _extract_type(text_lower)
     category = _extract_category(text_lower)
     transaction_date = _extract_date(text_lower, today)
 
-    signals_found = sum(x is not None for x in [amount, type_, category])
+    # No explicit verb ("spent"/"kharcha"/"received"/...) but a spending
+    # category was still recognized, e.g. "50 rupaya ko chiya khaja" names
+    # what was bought without saying "I spent". Naming a purchased category
+    # overwhelmingly means an expense in this app's domain -- income is
+    # essentially never phrased as just a category name -- so default to
+    # expense rather than leaving the type blank. This default does not
+    # count toward confidence the way an explicit verb would.
+    type_ = explicit_type or ("expense" if category else None)
+
+    signals_found = sum(x is not None for x in [amount, explicit_type, category])
     confidence = 0.0 if not text.strip() else min(1.0, 0.3 * signals_found)
 
     return ParsedTransaction(

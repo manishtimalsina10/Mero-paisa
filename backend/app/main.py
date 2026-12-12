@@ -1,7 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi.errors import RateLimitExceeded
-from slowapi import _rate_limit_exceeded_handler
 
 from app.core.config import settings
 from app.core.rate_limit import limiter
@@ -25,7 +25,17 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Mero Paisa API", version="0.1.0")
 
     app.state.limiter = limiter
-    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+    @app.exception_handler(RateLimitExceeded)
+    def rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+        # slowapi's own default handler returns {"error": ...}, which doesn't
+        # match every other endpoint's {"detail": ...} error shape -- clients
+        # that only read `detail` would otherwise show a generic fallback
+        # message instead of "too many attempts".
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Too many attempts. Please wait a minute and try again."},
+        )
 
     app.add_middleware(
         CORSMiddleware,

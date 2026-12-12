@@ -24,7 +24,22 @@ def test_login_wrong_password_rejected(client):
 def test_duplicate_registration_rejected(client):
     payload = {"email": "dup@example.com", "password": "password123", "full_name": "Dup"}
     assert client.post("/auth/register", json=payload).status_code == 201
-    assert client.post("/auth/register", json=payload).status_code == 409
+    resp = client.post("/auth/register", json=payload)
+    assert resp.status_code == 409
+    assert resp.json()["detail"] == "An account with this email already exists"
+
+
+def test_rate_limit_response_uses_detail_key_like_every_other_error(client):
+    # The mobile client only reads the `detail` key on any error response;
+    # slowapi's own default handler returns `error` instead, which would
+    # silently fall back to a generic message client-side. login is capped
+    # at 10/minute (see auth/router.py).
+    for _ in range(10):
+        client.post("/auth/login", json={"email": "nobody@example.com", "password": "wrong"})
+    resp = client.post("/auth/login", json={"email": "nobody@example.com", "password": "wrong"})
+    assert resp.status_code == 429
+    assert "detail" in resp.json()
+    assert "error" not in resp.json()
 
 
 def test_protected_endpoint_requires_token(client):
