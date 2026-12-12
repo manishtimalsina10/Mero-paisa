@@ -41,19 +41,27 @@ class DioClient {
           handler.next(options);
         },
         onError: (error, handler) async {
-          // The free hosting tier's instance can be asleep: its edge proxy
-          // refuses the very first connection outright (not a timeout --
-          // Dio reports this as connectionError) until the instance finishes
-          // waking up, typically within 30-60s. Retrying with backoff rides
-          // out that window instead of surfacing a hard failure for what's
+          // The free hosting tier's instance can be asleep: measured directly
+          // against this backend, a single request during wake-up can itself
+          // take up to ~30s before either succeeding or failing outright (not
+          // a clean timeout every time -- Dio can report this as a flat-out
+          // connectionError just as often as a connection/receive timeout,
+          // depending on exactly where in Render's boot cycle the request
+          // lands), and the whole wake window can run close to a minute.
+          // Retrying with backoff across *either* failure mode rides out
+          // that window instead of surfacing a hard failure for what's
           // really just the server still booting -- this is what testers on
           // real devices were hitting on register/login after the app sat
-          // idle.
-          if (error.type == DioExceptionType.connectionError) {
+          // idle for a while.
+          final isRetriableConnectivityIssue =
+              error.type == DioExceptionType.connectionError ||
+              error.type == DioExceptionType.connectionTimeout ||
+              error.type == DioExceptionType.receiveTimeout;
+          if (isRetriableConnectivityIssue) {
             final retryCount = (error.requestOptions.extra['retryCount'] as int?) ?? 0;
-            const maxRetries = 4;
+            const maxRetries = 5;
             if (retryCount < maxRetries) {
-              await Future.delayed(Duration(seconds: 3 * (retryCount + 1)));
+              await Future.delayed(Duration(seconds: 5 * (retryCount + 1)));
               final retryOptions = error.requestOptions;
               retryOptions.extra['retryCount'] = retryCount + 1;
               try {

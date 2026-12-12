@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,12 +20,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _passwordController = TextEditingController();
   bool _isSubmitting = false;
   String? _errorMessage;
+  bool _showSlowServerHint = false;
+  Timer? _slowHintTimer;
 
   @override
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _slowHintTimer?.cancel();
     super.dispose();
   }
 
@@ -32,6 +37,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
+      _showSlowServerHint = false;
+    });
+    // The free backend can take a while to wake up if it's been idle; only
+    // show the "this can take a minute" hint once it's actually running
+    // long, so a normal fast request never flashes it.
+    _slowHintTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted) setState(() => _showSlowServerHint = true);
     });
     try {
       await ref.read(authControllerProvider.notifier).register(
@@ -44,6 +56,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     } catch (e) {
       setState(() => _errorMessage = e.toString());
     } finally {
+      _slowHintTimer?.cancel();
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
@@ -80,6 +93,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   decoration: InputDecoration(labelText: l10n.password, prefixIcon: const Icon(Icons.lock_outline)),
                   validator: (value) => (value == null || value.length < 8) ? l10n.errorPasswordTooShort : null,
                 ),
+                if (_showSlowServerHint && _isSubmitting) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.serverWakingUpHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 12),
                   Text(_errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),

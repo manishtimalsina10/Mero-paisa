@@ -152,6 +152,18 @@ abstract class AppLocalizations {
   /// **'Don\'t have an account? Sign up'**
   String get dontHaveAccountSignUp;
 
+  /// No description provided for @continueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue as guest'**
+  String get continueAsGuest;
+
+  /// No description provided for @serverWakingUpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The server may be waking up after being idle -- this can take up to a minute.'**
+  String get serverWakingUpHint;
+
   /// No description provided for @errorInvalidEmail.
   ///
   /// In en, this message translates to:

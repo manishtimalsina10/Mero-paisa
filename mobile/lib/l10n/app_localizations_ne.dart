@@ -37,6 +37,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get dontHaveAccountSignUp => 'खाता छैन? साइन अप गर्नुहोस्';
 
   @override
+  String get continueAsGuest => 'अतिथिको रूपमा जारी राख्नुहोस्';
+
+  @override
+  String get serverWakingUpHint =>
+      'सर्भर निष्क्रिय भएपछि ब्युँझिंदै हुन सक्छ -- यसमा एक मिनेटसम्म लाग्न सक्छ।';
+
+  @override
   String get errorInvalidEmail => 'मान्य इमेल प्रविष्ट गर्नुहोस्';
 
   @override

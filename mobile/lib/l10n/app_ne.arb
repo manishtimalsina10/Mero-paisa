@@ -11,6 +11,8 @@
   "createAccountTitle": "खाता बनाउनुहोस्",
   "createAccount": "खाता बनाउनुहोस्",
   "dontHaveAccountSignUp": "खाता छैन? साइन अप गर्नुहोस्",
+  "continueAsGuest": "अतिथिको रूपमा जारी राख्नुहोस्",
+  "serverWakingUpHint": "सर्भर निष्क्रिय भएपछि ब्युँझिंदै हुन सक्छ -- यसमा एक मिनेटसम्म लाग्न सक्छ।",
   "errorInvalidEmail": "मान्य इमेल प्रविष्ट गर्नुहोस्",
   "errorPasswordTooShort": "पासवर्ड कम्तीमा ८ अक्षरको हुनुपर्छ",
   "errorEnterYourName": "आफ्नो नाम प्रविष्ट गर्नुहोस्",

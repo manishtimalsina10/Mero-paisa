@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,20 +21,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isSubmitting = false;
   String? _errorMessage;
   bool _obscurePassword = true;
+  bool _showSlowServerHint = false;
+  Timer? _slowHintTimer;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _slowHintTimer?.cancel();
     super.dispose();
+  }
+
+  void _beginSubmitting() {
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+      _showSlowServerHint = false;
+    });
+    // The free backend can take a while to wake up if it's been idle; only
+    // show the "this can take a minute" hint once it's actually running
+    // long, so a normal fast request never flashes it.
+    _slowHintTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted) setState(() => _showSlowServerHint = true);
+    });
+  }
+
+  void _endSubmitting() {
+    _slowHintTimer?.cancel();
+    if (mounted) setState(() => _isSubmitting = false);
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
+    _beginSubmitting();
     try {
       await ref
           .read(authControllerProvider.notifier)
@@ -40,7 +61,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (e) {
       setState(() => _errorMessage = e.toString());
     } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+      _endSubmitting();
+    }
+  }
+
+  Future<void> _continueAsGuest() async {
+    _beginSubmitting();
+    try {
+      await ref.read(authControllerProvider.notifier).continueAsGuest();
+    } catch (e) {
+      setState(() => _errorMessage = e.toString());
+    } finally {
+      _endSubmitting();
     }
   }
 
@@ -90,6 +122,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     validator: (value) => (value == null || value.length < 8) ? l10n.errorPasswordTooShort : null,
                     onFieldSubmitted: (_) => _submit(),
                   ),
+                  if (_showSlowServerHint && _isSubmitting) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.serverWakingUpHint,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   if (_errorMessage != null) ...[
                     const SizedBox(height: 12),
                     Text(_errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -109,6 +149,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextButton(
                     onPressed: () => context.push('/register'),
                     child: Text(l10n.dontHaveAccountSignUp),
+                  ),
+                  TextButton(
+                    onPressed: _isSubmitting ? null : _continueAsGuest,
+                    child: Text(l10n.continueAsGuest),
                   ),
                 ],
               ),

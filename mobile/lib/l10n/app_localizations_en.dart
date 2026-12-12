@@ -37,6 +37,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dontHaveAccountSignUp => 'Don\'t have an account? Sign up';
 
   @override
+  String get continueAsGuest => 'Continue as guest';
+
+  @override
+  String get serverWakingUpHint =>
+      'The server may be waking up after being idle -- this can take up to a minute.';
+
+  @override
   String get errorInvalidEmail => 'Enter a valid email';
 
   @override

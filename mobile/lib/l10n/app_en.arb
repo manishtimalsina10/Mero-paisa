@@ -11,6 +11,8 @@
   "createAccountTitle": "Create account",
   "createAccount": "Create account",
   "dontHaveAccountSignUp": "Don't have an account? Sign up",
+  "continueAsGuest": "Continue as guest",
+  "serverWakingUpHint": "The server may be waking up after being idle -- this can take up to a minute.",
   "errorInvalidEmail": "Enter a valid email",
   "errorPasswordTooShort": "Password must be at least 8 characters",
   "errorEnterYourName": "Enter your name",

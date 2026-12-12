@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/dio_client.dart';
@@ -79,6 +80,15 @@ class AuthController extends Notifier<AuthState> {
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
+  }
+
+  /// Creates a real, ordinary backend account behind the scenes with a
+  /// generated email/password, so "guest" just means "skipped typing a
+  /// name and password" -- every other feature (sync, persistence across
+  /// launches, etc.) works exactly like a normal account, because it is one.
+  Future<void> continueAsGuest() async {
+    final id = const Uuid().v4();
+    await register(email: 'guest-$id@meropaisa-guest.app', password: id, fullName: 'Guest');
   }
 
   Future<void> logout() async {
