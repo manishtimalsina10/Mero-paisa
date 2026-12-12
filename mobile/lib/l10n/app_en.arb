@@ -1,0 +1,195 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Mero Paisa",
+  "appTagline": "Track your money, the simple way",
+
+  "email": "Email",
+  "password": "Password",
+  "fullName": "Full name",
+  "logIn": "Log in",
+  "createAccountTitle": "Create account",
+  "createAccount": "Create account",
+  "dontHaveAccountSignUp": "Don't have an account? Sign up",
+  "errorInvalidEmail": "Enter a valid email",
+  "errorPasswordTooShort": "Password must be at least 8 characters",
+  "errorEnterYourName": "Enter your name",
+
+  "greetingHi": "Hi, {name}",
+  "@greetingHi": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "totalBalance": "Total balance",
+  "incomeThisMonth": "Income this month",
+  "expenseThisMonth": "Expense this month",
+  "netSavingsThisMonth": "Net savings this month",
+  "youLent": "You lent",
+  "youBorrowed": "You borrowed",
+  "addIncome": "Add income",
+  "addExpense": "Add expense",
+  "transfer": "Transfer",
+  "whereYourMoneyWent": "Where your money went",
+  "recentTransactions": "Recent transactions",
+  "seeAll": "See all",
+  "noTransactionsYet": "No transactions yet.",
+
+  "navHome": "Home",
+  "navTransactions": "Transactions",
+  "navBudgets": "Budgets",
+  "navLoans": "Loans",
+  "navSettings": "Settings",
+
+  "tryAgain": "Try again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "add": "Add",
+  "delete": "Delete",
+  "archive": "Archive",
+  "nameLabel": "Name",
+  "none": "None",
+  "date": "Date",
+  "descriptionOptional": "Description (optional)",
+  "notesOptional": "Notes (optional)",
+  "amountNpr": "Amount (NPR)",
+  "account": "Account",
+  "category": "Category",
+  "errorEnterAName": "Enter a name",
+  "errorEnterValidAmount": "Enter a valid amount",
+
+  "accountsTitle": "Accounts",
+  "noAccountsYet": "No accounts yet. Add your first one to start tracking.",
+  "addAccount": "Add account",
+  "newAccount": "New account",
+  "accountName": "Account name",
+  "accountType": "Account type",
+  "openingBalanceNpr": "Opening balance (NPR)",
+  "accountTypeCash": "Cash",
+  "accountTypeBank": "Bank",
+  "accountTypeOther": "Other",
+  "renameAccount": "Rename account",
+  "archiveAccountTitle": "Archive account?",
+  "archiveAccountBody": "Archived accounts are hidden from the main list but their history is kept.",
+  "accountTitleFallback": "Account",
+  "accountTypeAndOpeningBalance": "{type} · Opening balance {amount}",
+  "@accountTypeAndOpeningBalance": {
+    "placeholders": {
+      "type": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "noTransactionsForAccountYet": "No transactions for this account yet.",
+  "couldNotLoadAccounts": "Could not load accounts: {error}",
+  "@couldNotLoadAccounts": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+
+  "categoriesTitle": "Categories",
+  "newCategory": "New category",
+  "tabExpense": "Expense",
+  "tabIncome": "Income",
+  "couldNotLoadCategories": "Could not load categories: {error}",
+  "@couldNotLoadCategories": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+
+  "transactionsTitle": "Transactions",
+  "filterAll": "All",
+  "income": "Income",
+  "expense": "Expense",
+  "noTransactionsHistoryEmpty": "No transactions yet. Add your first income or expense from the home screen.",
+  "editTransaction": "Edit transaction",
+  "errorSelectAccountAndCategory": "Select an account and category",
+  "deleteTransactionTitle": "Delete transaction?",
+  "deleteTransactionBody": "This cannot be undone and will reverse its effect on the account balance.",
+  "saveChanges": "Save changes",
+
+  "transferMoney": "Transfer money",
+  "fromAccount": "From account",
+  "toAccount": "To account",
+  "errorSelectBothAccounts": "Select both accounts",
+  "errorAccountsMustDiffer": "Source and destination accounts must be different",
+
+  "budgetsTitle": "Budgets",
+  "noBudgetsYet": "No budgets set for this month yet.",
+  "createABudget": "Create a budget",
+  "overallBudget": "Overall",
+  "categoryFallback": "Category",
+  "spentAmount": "Spent {amount}",
+  "@spentAmount": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "overByAmount": "Over by {amount}",
+  "@overByAmount": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "remainingAmount": "Remaining {amount}",
+  "@remainingAmount": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "newBudget": "New budget",
+  "byCategory": "By category",
+  "monthlyLimitNpr": "Monthly limit (NPR)",
+  "createBudget": "Create budget",
+  "errorSelectACategory": "Select a category",
+
+  "loansTitle": "Loans",
+  "noLoansYet": "No loans recorded. Track money you lend or borrow here.",
+  "addALoan": "Add a loan",
+  "moneyLent": "Money lent",
+  "moneyBorrowed": "Money borrowed",
+  "settled": "Settled",
+  "dueOn": "Due {date}",
+  "@dueOn": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "ofAmount": "of {amount}",
+  "@ofAmount": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "addLoan": "Add loan",
+  "iLentMoney": "I lent money",
+  "iBorrowedMoney": "I borrowed money",
+  "otherPersonsName": "Other person's name",
+  "payFromAccount": "Pay from account",
+  "receiveIntoAccount": "Receive into account",
+  "loanDate": "Loan date",
+  "dueDateOptional": "Due date (optional)",
+  "saveLoan": "Save loan",
+  "errorSelectAnAccount": "Select an account",
+  "loanDetailsTitle": "Loan details",
+  "youLentLabel": "You lent",
+  "youBorrowedLabel": "You borrowed",
+  "repaidAmount": "Repaid {amount}",
+  "@repaidAmount": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "recordRepayment": "Record repayment",
+  "repaymentHistory": "Repayment history",
+  "couldNotLoadRepayments": "Could not load repayments: {error}",
+  "@couldNotLoadRepayments": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "noRepaymentsYet": "No repayments yet.",
+  "statusActive": "Active",
+  "statusPartiallyRepaid": "Partially repaid",
+  "remainingBalanceAmount": "Remaining balance: {amount}",
+  "@remainingBalanceAmount": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "errorExceedsRemainingBalance": "Cannot exceed remaining balance",
+  "saveRepayment": "Save repayment",
+
+  "settingsTitle": "Settings",
+  "language": "Language",
+  "languageEnglish": "English",
+  "languageNepali": "नेपाली",
+  "theme": "Theme",
+  "themeSystemDefault": "System default",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "logOut": "Log out",
+  "logOutTitle": "Log out?",
+  "deleteAccountAction": "Delete account",
+  "deleteYourAccountTitle": "Delete your account?",
+  "deleteYourAccountBody": "This permanently deletes your account and all its data -- accounts, transactions, budgets, and loans. This cannot be undone."
+}

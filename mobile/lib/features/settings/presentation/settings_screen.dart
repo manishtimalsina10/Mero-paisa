@@ -1,0 +1,184 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../auth/presentation/auth_providers.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.logOutTitle),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.logOut)),
+        ],
+      ),
+    );
+    if (confirmed == true) await ref.read(authControllerProvider.notifier).logout();
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteYourAccountTitle),
+        content: Text(l10n.deleteYourAccountBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.deleteAccountAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await ref.read(authApiProvider).deleteAccount();
+    } finally {
+      await ref.read(authControllerProvider.notifier).logout();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final user = ref.watch(authControllerProvider).user;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
+      body: ListView(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.language_outlined),
+            title: Text(l10n.language),
+            subtitle: Text(_languageLabel(l10n, user?.preferredLanguage)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showLanguagePicker(context, ref, user?.preferredLanguage),
+          ),
+          const Divider(),
+          if (user != null)
+            ListTile(
+              leading: const CircleAvatar(child: Icon(Icons.person)),
+              title: Text(user.fullName),
+              subtitle: Text(user.email),
+            ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: Text(l10n.accountsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/accounts'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.label_outline),
+            title: Text(l10n.categoriesTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/categories'),
+          ),
+          const Divider(),
+          ListTile(
+            title: Text(l10n.theme),
+            subtitle: Text(_themeLabel(l10n, user?.theme)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showThemePicker(context, ref, user?.theme),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: Text(l10n.logOut),
+            onTap: () => _confirmLogout(context, ref),
+          ),
+          ListTile(
+            leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+            title: Text(l10n.deleteAccountAction, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            onTap: () => _confirmDeleteAccount(context, ref),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _themeLabel(AppLocalizations l10n, String? theme) {
+    switch (theme) {
+      case 'light':
+        return l10n.themeLight;
+      case 'dark':
+        return l10n.themeDark;
+      default:
+        return l10n.themeSystemDefault;
+    }
+  }
+
+  String _languageLabel(AppLocalizations l10n, String? language) {
+    return language == 'ne' ? l10n.languageNepali : l10n.languageEnglish;
+  }
+
+  Future<void> _showThemePicker(BuildContext context, WidgetRef ref, String? current) async {
+    final l10n = AppLocalizations.of(context);
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RadioListTile(
+              value: 'system',
+              groupValue: current,
+              title: Text(l10n.themeSystemDefault),
+              onChanged: (v) => Navigator.pop(context, v),
+            ),
+            RadioListTile(
+              value: 'light',
+              groupValue: current,
+              title: Text(l10n.themeLight),
+              onChanged: (v) => Navigator.pop(context, v),
+            ),
+            RadioListTile(
+              value: 'dark',
+              groupValue: current,
+              title: Text(l10n.themeDark),
+              onChanged: (v) => Navigator.pop(context, v),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) await ref.read(authControllerProvider.notifier).updateTheme(selected);
+  }
+
+  Future<void> _showLanguagePicker(BuildContext context, WidgetRef ref, String? current) async {
+    final l10n = AppLocalizations.of(context);
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RadioListTile(
+              value: 'en',
+              groupValue: current,
+              title: Text(l10n.languageEnglish),
+              onChanged: (v) => Navigator.pop(context, v),
+            ),
+            RadioListTile(
+              value: 'ne',
+              groupValue: current,
+              title: Text(l10n.languageNepali),
+              onChanged: (v) => Navigator.pop(context, v),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) await ref.read(authControllerProvider.notifier).updateLanguage(selected);
+  }
+}
