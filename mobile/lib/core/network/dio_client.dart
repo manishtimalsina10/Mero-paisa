@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 
 import 'api_config.dart';
 import '../storage/secure_storage.dart';
@@ -62,6 +63,14 @@ class DioClient {
             const maxRetries = 5;
             if (retryCount < maxRetries) {
               await Future.delayed(Duration(seconds: 5 * (retryCount + 1)));
+              // Force a brand-new underlying HttpClient (fresh sockets, fresh
+              // DNS lookups) instead of retrying on the same one. Dio/dart:io
+              // can get a connection stuck in a bad state after a failure and
+              // keep reusing it from its pool on a plain retry, which looks
+              // exactly like this: works, then intermittently fails, on the
+              // same device/network where curl and the browser never fail --
+              // because those always start a fresh connection.
+              dio.httpClientAdapter = IOHttpClientAdapter();
               final retryOptions = error.requestOptions;
               retryOptions.extra['retryCount'] = retryCount + 1;
               try {
