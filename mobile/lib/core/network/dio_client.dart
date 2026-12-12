@@ -41,6 +41,33 @@ class DioClient {
           handler.next(options);
         },
         onError: (error, handler) async {
+          // The free hosting tier's instance can be asleep: its edge proxy
+          // refuses the very first connection outright (not a timeout --
+          // Dio reports this as connectionError) until the instance finishes
+          // waking up, typically within 30-60s. Retrying with backoff rides
+          // out that window instead of surfacing a hard failure for what's
+          // really just the server still booting -- this is what testers on
+          // real devices were hitting on register/login after the app sat
+          // idle.
+          if (error.type == DioExceptionType.connectionError) {
+            final retryCount = (error.requestOptions.extra['retryCount'] as int?) ?? 0;
+            const maxRetries = 4;
+            if (retryCount < maxRetries) {
+              await Future.delayed(Duration(seconds: 3 * (retryCount + 1)));
+              final retryOptions = error.requestOptions;
+              retryOptions.extra['retryCount'] = retryCount + 1;
+              try {
+                final response = await dio.fetch(retryOptions);
+                handler.resolve(response);
+                return;
+              } catch (_) {
+                // Fall through to the normal error handling below (which
+                // will itself recurse into this same retry logic until
+                // maxRetries is reached).
+              }
+            }
+          }
+
           final isUnauthorized = error.response?.statusCode == 401;
           final isAuthEndpoint = error.requestOptions.path.startsWith('/auth/');
           if (!isUnauthorized || isAuthEndpoint) {
