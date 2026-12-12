@@ -47,6 +47,35 @@ def test_upload_get_and_delete_attachment_for_a_transaction(client, auth_headers
     assert resp.status_code == 404
 
 
+def test_list_attachments_by_owner_and_fetch_content(client, auth_headers):
+    account = create_account(client, auth_headers)
+    category = create_category(client, auth_headers, kind="expense")
+    txn = create_transaction(client, auth_headers, account["id"], category["id"])
+
+    raw_bytes = b"\xff\xd8\xff\xe0fake-jpeg-bytes"
+    upload = client.post(
+        "/attachments",
+        headers=auth_headers,
+        data={"owner_type": "transaction", "owner_id": txn["id"]},
+        files={"file": ("receipt.jpg", io.BytesIO(raw_bytes), "image/jpeg")},
+    ).json()
+
+    resp = client.get(
+        "/attachments",
+        headers=auth_headers,
+        params={"owner_type": "transaction", "owner_id": txn["id"]},
+    )
+    assert resp.status_code == 200
+    listed = resp.json()
+    assert len(listed) == 1
+    assert listed[0]["id"] == upload["id"]
+
+    resp = client.get(f"/attachments/{upload['id']}/content", headers=auth_headers)
+    assert resp.status_code == 200
+    assert resp.content == raw_bytes
+    assert resp.headers["content-type"] == "image/jpeg"
+
+
 def test_attachment_rejects_unsupported_file_type(client, auth_headers):
     account = create_account(client, auth_headers)
     category = create_category(client, auth_headers, kind="expense")

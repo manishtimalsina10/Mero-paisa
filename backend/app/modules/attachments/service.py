@@ -57,11 +57,26 @@ def upload_attachment(
     return attachment
 
 
+def list_attachments(
+    db: Session, user_id: uuid.UUID, owner_type: AttachmentOwnerType, owner_id: uuid.UUID
+) -> list[Attachment]:
+    stmt = select(Attachment).where(
+        Attachment.user_id == user_id, Attachment.owner_type == owner_type, Attachment.owner_id == owner_id
+    )
+    return list(db.scalars(stmt))
+
+
 def get_attachment_or_404(db: Session, user_id: uuid.UUID, attachment_id: uuid.UUID) -> Attachment:
     attachment = db.scalar(select(Attachment).where(Attachment.id == attachment_id, Attachment.user_id == user_id))
     if attachment is None:
         raise not_found("Attachment")
     return attachment
+
+
+def get_attachment_content(db: Session, user_id: uuid.UUID, attachment_id: uuid.UUID) -> tuple[bytes, str]:
+    attachment = get_attachment_or_404(db, user_id, attachment_id)
+    data = get_storage_provider().get(attachment.storage_key)
+    return data, attachment.mime_type
 
 
 def delete_attachment(db: Session, user_id: uuid.UUID, attachment_id: uuid.UUID) -> None:
