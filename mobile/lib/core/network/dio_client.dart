@@ -1,34 +1,8 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 
 import 'api_config.dart';
 import '../storage/secure_storage.dart';
-
-/// Some networks' DNS resolvers mishandle the IPv6 (AAAA) half of a normal
-/// dual-stack lookup (returning an error instead of just "no record"),
-/// which makes Dart's default combined A+AAAA resolution fail outright --
-/// even though the IPv4 (A) record resolves fine and even though a browser
-/// on the same device reaches the same host without any trouble (browsers
-/// fall back to IPv4 gracefully; dart:io's default lookup here does not).
-/// Resolving IPv4 addresses explicitly and connecting directly to one
-/// sidesteps that failure mode entirely.
-IOHttpClientAdapter _ipv4OnlyHttpClientAdapter() {
-  return IOHttpClientAdapter(
-    createHttpClient: () {
-      final client = HttpClient();
-      client.connectionFactory = (uri, proxyHost, proxyPort) async {
-        final addresses = await InternetAddress.lookup(uri.host, type: InternetAddressType.IPv4);
-        if (addresses.isEmpty) {
-          throw SocketException('No IPv4 address found for ${uri.host}');
-        }
-        return Socket.startConnect(addresses.first, uri.port);
-      };
-      return client;
-    },
-  );
-}
 
 /// Wraps a configured [Dio] instance with auth-token attachment and
 /// refresh-on-401 retry, so every feature's data layer can just inject
@@ -55,8 +29,8 @@ class DioClient {
       receiveTimeout: const Duration(seconds: 60),
     );
 
-    _refreshDio = Dio(baseOptions)..httpClientAdapter = _ipv4OnlyHttpClientAdapter();
-    dio = Dio(baseOptions)..httpClientAdapter = _ipv4OnlyHttpClientAdapter();
+    _refreshDio = Dio(baseOptions);
+    dio = Dio(baseOptions);
 
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -92,11 +66,8 @@ class DioClient {
               // Force a brand-new underlying HttpClient (fresh sockets, fresh
               // DNS lookups) instead of retrying on the same one. Dio/dart:io
               // can get a connection stuck in a bad state after a failure and
-              // keep reusing it from its pool on a plain retry, which looks
-              // exactly like this: works, then intermittently fails, on the
-              // same device/network where curl and the browser never fail --
-              // because those always start a fresh connection.
-              dio.httpClientAdapter = _ipv4OnlyHttpClientAdapter();
+              // keep reusing it from its pool on a plain retry.
+              dio.httpClientAdapter = IOHttpClientAdapter();
               final retryOptions = error.requestOptions;
               retryOptions.extra['retryCount'] = retryCount + 1;
               try {
