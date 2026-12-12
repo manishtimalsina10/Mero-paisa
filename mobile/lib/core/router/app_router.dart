@@ -14,10 +14,13 @@ import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/loans/presentation/loan_detail_screen.dart';
 import '../../features/loans/presentation/loan_form_screen.dart';
 import '../../features/loans/presentation/loans_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/transactions/presentation/transaction_form_screen.dart';
 import '../../features/transactions/presentation/transactions_screen.dart';
 import '../../features/transfers/presentation/transfer_form_screen.dart';
+import '../../features/voice/presentation/voice_entry_screen.dart';
 import '../../shared/widgets/main_shell.dart';
 import 'splash_screen.dart';
 
@@ -30,7 +33,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       final isAuthRoute = loc == '/login' || loc == '/register';
 
-      if (authStatus == AuthStatus.unknown) {
+      if (authStatus == AuthStatus.unknown || authStatus == AuthStatus.bootstrapFailed) {
+        // bootstrapFailed means we couldn't confirm the stored session over
+        // the network -- not that it's invalid -- so stay on the splash
+        // screen (which offers a retry) rather than bouncing to login.
         return loc == '/splash' ? null : '/splash';
       }
       if (authStatus == AuthStatus.unauthenticated) {
@@ -74,6 +80,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => TransactionFormScreen(transactionId: state.pathParameters['id']),
       ),
       GoRoute(path: '/transfers/new', builder: (context, state) => const TransferFormScreen()),
+      GoRoute(path: '/voice/new', builder: (context, state) => const VoiceEntryScreen()),
       GoRoute(path: '/budgets/new', builder: (context, state) => const BudgetFormScreen()),
       GoRoute(path: '/loans/new', builder: (context, state) => const LoanFormScreen()),
       GoRoute(
@@ -81,6 +88,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => LoanDetailScreen(loanId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/categories', builder: (context, state) => const CategoriesScreen()),
+      GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
+      GoRoute(path: '/reports', builder: (context, state) => const ReportsScreen()),
     ],
   );
 });

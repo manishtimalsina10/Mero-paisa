@@ -494,6 +494,12 @@ abstract class AppLocalizations {
   /// **'New category'**
   String get newCategory;
 
+  /// No description provided for @noCategoriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet. Add one to continue.'**
+  String get noCategoriesYet;
+
   /// No description provided for @tabExpense.
   ///
   /// In en, this message translates to:
@@ -572,6 +578,78 @@ abstract class AppLocalizations {
   /// **'Save changes'**
   String get saveChanges;
 
+  /// No description provided for @voiceTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice entry'**
+  String get voiceTransaction;
+
+  /// No description provided for @voicePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something like \"I spent 500 on lunch\" and I\'ll fill in the details for you to review.'**
+  String get voicePrompt;
+
+  /// No description provided for @startSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Start speaking'**
+  String get startSpeaking;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get listening;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @understandingWhatYouSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out what you said...'**
+  String get understandingWhatYouSaid;
+
+  /// No description provided for @heardYouSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard: \"{text}\"'**
+  String heardYouSay(String text);
+
+  /// No description provided for @reviewBeforeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before saving'**
+  String get reviewBeforeSaving;
+
+  /// No description provided for @addReceiptPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add receipt photo'**
+  String get addReceiptPhoto;
+
+  /// No description provided for @receiptPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt photo'**
+  String get receiptPhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
   /// No description provided for @transferMoney.
   ///
   /// In en, this message translates to:
@@ -601,6 +679,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source and destination accounts must be different'**
   String get errorAccountsMustDiffer;
+
+  /// No description provided for @needTwoAccountsForTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'You need at least 2 accounts to make a transfer. Add another account to continue.'**
+  String get needTwoAccountsForTransfer;
 
   /// No description provided for @budgetsTitle.
   ///
@@ -866,6 +950,72 @@ abstract class AppLocalizations {
   /// **'Save repayment'**
   String get saveRepayment;
 
+  /// No description provided for @reportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reportsTitle;
+
+  /// No description provided for @seeFullReport.
+  ///
+  /// In en, this message translates to:
+  /// **'See full report'**
+  String get seeFullReport;
+
+  /// No description provided for @expenseByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense by category'**
+  String get expenseByCategory;
+
+  /// No description provided for @accountBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Account balances'**
+  String get accountBalances;
+
+  /// No description provided for @savingsTrend6Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings trend (6 months)'**
+  String get savingsTrend6Months;
+
+  /// No description provided for @loansSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans summary'**
+  String get loansSummaryTitle;
+
+  /// No description provided for @otherCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get otherCategory;
+
+  /// No description provided for @noDataForPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for this period.'**
+  String get noDataForPeriod;
+
+  /// No description provided for @couldNotConfirmSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the server to confirm your session. Your login is still saved -- check your connection and try again.'**
+  String get couldNotConfirmSession;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet.'**
+  String get noNotificationsYet;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -889,6 +1039,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'नेपाली'**
   String get languageNepali;
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @calendarAd.
+  ///
+  /// In en, this message translates to:
+  /// **'AD (Gregorian)'**
+  String get calendarAd;
+
+  /// No description provided for @calendarBs.
+  ///
+  /// In en, this message translates to:
+  /// **'BS (Bikram Sambat)'**
+  String get calendarBs;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get selectDate;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
 
   /// No description provided for @theme.
   ///

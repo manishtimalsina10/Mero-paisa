@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/calendar/bs_date_utils.dart';
+import '../../../core/calendar/unified_date_picker.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/empty_prerequisite_card.dart';
 import '../../accounts/presentation/accounts_providers.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import 'loans_providers.dart';
 
@@ -65,12 +70,13 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
     }
   }
 
-  String _fmt(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final accountsAsync = ref.watch(accountsListProvider);
+    final useBsCalendar = ref.watch(authControllerProvider).user?.preferredCalendar == 'BS';
+    final isNepali = Localizations.localeOf(context).languageCode == 'ne';
+    String fmt(DateTime d) => formatDateForDisplay(d, useBsCalendar: useBsCalendar, isNepali: isNepali);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.addLoan)),
@@ -110,24 +116,34 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
               accountsAsync.when(
                 loading: () => const LinearProgressIndicator(),
                 error: (e, _) => Text(l10n.couldNotLoadAccounts(e.toString())),
-                data: (accounts) => DropdownButtonFormField<String>(
-                  initialValue: _accountId,
-                  decoration: InputDecoration(
-                    labelText: _direction == 'lent' ? l10n.payFromAccount : l10n.receiveIntoAccount,
-                  ),
-                  items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
-                  onChanged: (value) => setState(() => _accountId = value),
-                ),
+                data: (accounts) {
+                  if (accounts.isEmpty) {
+                    return EmptyPrerequisiteCard(
+                      message: l10n.noAccountsYet,
+                      actionLabel: l10n.addAccount,
+                      onTap: () => context.push('/accounts'),
+                    );
+                  }
+                  return DropdownButtonFormField<String>(
+                    initialValue: _accountId,
+                    decoration: InputDecoration(
+                      labelText: _direction == 'lent' ? l10n.payFromAccount : l10n.receiveIntoAccount,
+                    ),
+                    items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
+                    onChanged: (value) => setState(() => _accountId = value),
+                  );
+                },
               ),
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.loanDate),
-                subtitle: Text(_fmt(_loanDate)),
+                subtitle: Text(fmt(_loanDate)),
                 trailing: const Icon(Icons.calendar_today_outlined),
                 onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
+                  final picked = await pickDate(
+                    context,
+                    ref,
                     initialDate: _loanDate,
                     firstDate: DateTime(2020),
                     lastDate: DateTime.now().add(const Duration(days: 1)),
@@ -138,11 +154,12 @@ class _LoanFormScreenState extends ConsumerState<LoanFormScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.dueDateOptional),
-                subtitle: Text(_dueDate == null ? l10n.none : _fmt(_dueDate!)),
+                subtitle: Text(_dueDate == null ? l10n.none : fmt(_dueDate!)),
                 trailing: const Icon(Icons.event_outlined),
                 onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
+                  final picked = await pickDate(
+                    context,
+                    ref,
                     initialDate: _dueDate ?? _loanDate,
                     firstDate: DateTime(2020),
                     lastDate: DateTime(2100),

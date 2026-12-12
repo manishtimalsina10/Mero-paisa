@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/calendar/bs_date_utils.dart';
+import '../../../core/calendar/unified_date_picker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../accounts/presentation/accounts_providers.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../transactions/presentation/transactions_providers.dart';
+import '../../../shared/widgets/empty_prerequisite_card.dart';
 import 'transfers_providers.dart';
 
 class TransferFormScreen extends ConsumerStatefulWidget {
@@ -82,23 +87,33 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
               accountsAsync.when(
                 loading: () => const LinearProgressIndicator(),
                 error: (e, _) => Text(l10n.couldNotLoadAccounts(e.toString())),
-                data: (accounts) => DropdownButtonFormField<String>(
-                  initialValue: _fromAccountId,
-                  decoration: InputDecoration(labelText: l10n.fromAccount),
-                  items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
-                  onChanged: (value) => setState(() => _fromAccountId = value),
-                ),
-              ),
-              const SizedBox(height: 12),
-              accountsAsync.when(
-                loading: () => const SizedBox.shrink(),
-                error: (e, _) => const SizedBox.shrink(),
-                data: (accounts) => DropdownButtonFormField<String>(
-                  initialValue: _toAccountId,
-                  decoration: InputDecoration(labelText: l10n.toAccount),
-                  items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
-                  onChanged: (value) => setState(() => _toAccountId = value),
-                ),
+                data: (accounts) {
+                  if (accounts.length < 2) {
+                    return EmptyPrerequisiteCard(
+                      message: l10n.needTwoAccountsForTransfer,
+                      actionLabel: l10n.addAccount,
+                      onTap: () => context.push('/accounts'),
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      DropdownButtonFormField<String>(
+                        initialValue: _fromAccountId,
+                        decoration: InputDecoration(labelText: l10n.fromAccount),
+                        items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
+                        onChanged: (value) => setState(() => _fromAccountId = value),
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        initialValue: _toAccountId,
+                        decoration: InputDecoration(labelText: l10n.toAccount),
+                        items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
+                        onChanged: (value) => setState(() => _toAccountId = value),
+                      ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -115,11 +130,18 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.date),
-                subtitle: Text('${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}'),
+                subtitle: Text(
+                  formatDateForDisplay(
+                    _date,
+                    useBsCalendar: ref.watch(authControllerProvider).user?.preferredCalendar == 'BS',
+                    isNepali: Localizations.localeOf(context).languageCode == 'ne',
+                  ),
+                ),
                 trailing: const Icon(Icons.calendar_today_outlined),
                 onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
+                  final picked = await pickDate(
+                    context,
+                    ref,
                     initialDate: _date,
                     firstDate: DateTime(2020),
                     lastDate: DateTime.now().add(const Duration(days: 1)),

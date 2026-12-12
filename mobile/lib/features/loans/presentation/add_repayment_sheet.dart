@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/empty_prerequisite_card.dart';
 import '../../accounts/presentation/accounts_providers.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/loan.dart';
@@ -98,12 +100,21 @@ class _AddRepaymentSheetState extends ConsumerState<_AddRepaymentSheet> {
             accountsAsync.when(
               loading: () => const LinearProgressIndicator(),
               error: (e, _) => Text(l10n.couldNotLoadAccounts(e.toString())),
-              data: (accounts) => DropdownButtonFormField<String>(
-                initialValue: _accountId,
-                decoration: InputDecoration(labelText: isLent ? l10n.receiveIntoAccount : l10n.payFromAccount),
-                items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
-                onChanged: (value) => setState(() => _accountId = value),
-              ),
+              data: (accounts) {
+                if (accounts.isEmpty) {
+                  return EmptyPrerequisiteCard(
+                    message: l10n.noAccountsYet,
+                    actionLabel: l10n.addAccount,
+                    onTap: () => context.push('/accounts'),
+                  );
+                }
+                return DropdownButtonFormField<String>(
+                  initialValue: accounts.any((a) => a.id == _accountId) ? _accountId : null,
+                  decoration: InputDecoration(labelText: isLent ? l10n.receiveIntoAccount : l10n.payFromAccount),
+                  items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
+                  onChanged: (value) => setState(() => _accountId = value),
+                );
+              },
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),

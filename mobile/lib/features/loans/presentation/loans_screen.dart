@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/calendar/bs_date_utils.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/async_state_views.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../domain/loan.dart';
 import 'loans_providers.dart';
 
@@ -74,16 +76,20 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _LoanCard extends StatelessWidget {
+class _LoanCard extends ConsumerWidget {
   final Loan loan;
   const _LoanCard({required this.loan});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final semantic = AppSemanticColors.of(Theme.of(context).brightness);
     final color = loan.direction == 'lent' ? semantic.lent : semantic.borrowed;
     final isSettled = loan.status == 'settled';
+    final useBsCalendar = ref.watch(authControllerProvider).user?.preferredCalendar == 'BS';
+    final isNepali = Localizations.localeOf(context).languageCode == 'ne';
+    final dueDateLabel =
+        loan.dueDate != null ? formatDateForDisplay(DateTime.parse(loan.dueDate!), useBsCalendar: useBsCalendar, isNepali: isNepali) : '—';
 
     return AppCard(
       onTap: () => context.push('/loans/${loan.id}'),
@@ -100,7 +106,7 @@ class _LoanCard extends StatelessWidget {
               children: [
                 Text(loan.counterpartyName, style: Theme.of(context).textTheme.titleMedium),
                 Text(
-                  isSettled ? l10n.settled : l10n.dueOn(loan.dueDate ?? '—'),
+                  isSettled ? l10n.settled : l10n.dueOn(dueDateLabel),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],

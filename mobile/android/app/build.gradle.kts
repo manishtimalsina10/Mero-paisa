@@ -36,6 +36,13 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    lint {
+        // AGP's release-build "lint vital" pass crashes on this machine's JDK/lint
+        // combination (NoSuchMethodError in CommentDetector, unrelated to app code).
+        // `flutter analyze` already covers the Dart side.
+        checkReleaseBuilds = false
+    }
 }
 
 kotlin {

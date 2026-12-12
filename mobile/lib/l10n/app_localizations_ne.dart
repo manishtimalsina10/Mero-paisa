@@ -217,6 +217,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get newCategory => 'नयाँ श्रेणी';
 
   @override
+  String get noCategoriesYet =>
+      'अहिलेसम्म कुनै श्रेणी छैन। जारी राख्न एउटा थप्नुहोस्।';
+
+  @override
   String get tabExpense => 'खर्च';
 
   @override
@@ -260,6 +264,45 @@ class AppLocalizationsNe extends AppLocalizations {
   String get saveChanges => 'परिवर्तनहरू सेभ गर्नुहोस्';
 
   @override
+  String get voiceTransaction => 'आवाजबाट प्रविष्टि';
+
+  @override
+  String get voicePrompt =>
+      '\"आज खानामा ५०० रुपैयाँ खर्च गरेँ\" जस्तै बोल्नुहोस्, म विवरण भर्नेछु जुन तपाईं जाँच गर्न सक्नुहुन्छ।';
+
+  @override
+  String get startSpeaking => 'बोल्न सुरु गर्नुहोस्';
+
+  @override
+  String get listening => 'सुनिरहेको छु...';
+
+  @override
+  String get stop => 'रोक्नुहोस्';
+
+  @override
+  String get understandingWhatYouSaid => 'तपाईंले भन्नुभएको बुझ्दै...';
+
+  @override
+  String heardYouSay(String text) {
+    return 'सुनियो: \"$text\"';
+  }
+
+  @override
+  String get reviewBeforeSaving => 'सेभ गर्नुअघि जाँच गर्नुहोस्';
+
+  @override
+  String get addReceiptPhoto => 'रसिद फोटो थप्नुहोस्';
+
+  @override
+  String get receiptPhoto => 'रसिद फोटो';
+
+  @override
+  String get takePhoto => 'फोटो खिच्नुहोस्';
+
+  @override
+  String get chooseFromGallery => 'ग्यालरीबाट छान्नुहोस्';
+
+  @override
   String get transferMoney => 'पैसा ट्रान्सफर गर्नुहोस्';
 
   @override
@@ -273,6 +316,10 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get errorAccountsMustDiffer => 'स्रोत र गन्तव्य खाता फरक हुनुपर्छ';
+
+  @override
+  String get needTwoAccountsForTransfer =>
+      'ट्रान्सफर गर्न तपाईंलाई कम्तीमा २ खाता चाहिन्छ। जारी राख्न अर्को खाता थप्नुहोस्।';
 
   @override
   String get budgetsTitle => 'बजेटहरू';
@@ -425,6 +472,40 @@ class AppLocalizationsNe extends AppLocalizations {
   String get saveRepayment => 'भुक्तानी सेभ गर्नुहोस्';
 
   @override
+  String get reportsTitle => 'प्रतिवेदनहरू';
+
+  @override
+  String get seeFullReport => 'पूरा प्रतिवेदन हेर्नुहोस्';
+
+  @override
+  String get expenseByCategory => 'श्रेणी अनुसार खर्च';
+
+  @override
+  String get accountBalances => 'खाताको ब्यालेन्स';
+
+  @override
+  String get savingsTrend6Months => 'बचतको प्रवृत्ति (६ महिना)';
+
+  @override
+  String get loansSummaryTitle => 'ऋणको सारांश';
+
+  @override
+  String get otherCategory => 'अन्य';
+
+  @override
+  String get noDataForPeriod => 'यस अवधिको लागि कुनै डाटा छैन।';
+
+  @override
+  String get couldNotConfirmSession =>
+      'तपाईंको सेसन पुष्टि गर्न सर्भरसम्म पुग्न सकिएन। तपाईंको लगइन अझै सुरक्षित छ -- नेटवर्क जाँच गरेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get notificationsTitle => 'सूचनाहरू';
+
+  @override
+  String get noNotificationsYet => 'अहिलेसम्म कुनै सूचना छैन।';
+
+  @override
   String get settingsTitle => 'सेटिङहरू';
 
   @override
@@ -435,6 +516,21 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get languageNepali => 'नेपाली';
+
+  @override
+  String get calendar => 'पात्रो';
+
+  @override
+  String get calendarAd => 'ईस्वी (AD)';
+
+  @override
+  String get calendarBs => 'विक्रम सम्वत् (BS)';
+
+  @override
+  String get selectDate => 'मिति छान्नुहोस्';
+
+  @override
+  String get ok => 'ठिक छ';
 
   @override
   String get theme => 'थिम';

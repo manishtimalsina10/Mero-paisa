@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/empty_prerequisite_card.dart';
 import '../../categories/presentation/categories_providers.dart';
 import 'budgets_providers.dart';
 
@@ -82,12 +84,21 @@ class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
                 categoriesAsync.when(
                   loading: () => const LinearProgressIndicator(),
                   error: (e, _) => Text(l10n.couldNotLoadCategories(e.toString())),
-                  data: (categories) => DropdownButtonFormField<String>(
-                    initialValue: _categoryId,
-                    decoration: InputDecoration(labelText: l10n.category),
-                    items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
-                    onChanged: (value) => setState(() => _categoryId = value),
-                  ),
+                  data: (categories) {
+                    if (categories.isEmpty) {
+                      return EmptyPrerequisiteCard(
+                        message: l10n.noCategoriesYet,
+                        actionLabel: l10n.newCategory,
+                        onTap: () => context.push('/categories'),
+                      );
+                    }
+                    return DropdownButtonFormField<String>(
+                      initialValue: _categoryId,
+                      decoration: InputDecoration(labelText: l10n.category),
+                      items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                      onChanged: (value) => setState(() => _categoryId = value),
+                    );
+                  },
                 ),
               ],
               const SizedBox(height: 12),

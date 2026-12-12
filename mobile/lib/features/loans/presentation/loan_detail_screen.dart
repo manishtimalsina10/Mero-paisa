@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/calendar/bs_date_utils.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/async_state_views.dart';
+import '../../auth/presentation/auth_providers.dart';
 import 'add_repayment_sheet.dart';
 import 'loans_providers.dart';
 
@@ -17,6 +19,9 @@ class LoanDetailScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final loanAsync = ref.watch(loanProvider(loanId));
     final repaymentsAsync = ref.watch(loanRepaymentsProvider(loanId));
+    final useBsCalendar = ref.watch(authControllerProvider).user?.preferredCalendar == 'BS';
+    final isNepali = Localizations.localeOf(context).languageCode == 'ne';
+    String fmt(String isoDate) => formatDateForDisplay(DateTime.parse(isoDate), useBsCalendar: useBsCalendar, isNepali: isNepali);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.loanDetailsTitle)),
@@ -68,7 +73,7 @@ class LoanDetailScreen extends ConsumerWidget {
                 children: [
                   _StatusChip(status: loan.status),
                   const SizedBox(width: 8),
-                  if (loan.dueDate != null) Text(l10n.dueOn(loan.dueDate!), style: Theme.of(context).textTheme.bodyMedium),
+                  if (loan.dueDate != null) Text(l10n.dueOn(fmt(loan.dueDate!)), style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
               if (loan.description?.isNotEmpty == true) ...[
@@ -97,7 +102,7 @@ class LoanDetailScreen extends ConsumerWidget {
                                 contentPadding: EdgeInsets.zero,
                                 leading: const Icon(Icons.receipt_outlined),
                                 title: Text(formatCurrency(r.amount)),
-                                subtitle: Text(r.repaymentDate),
+                                subtitle: Text(fmt(r.repaymentDate)),
                               ),
                             )
                             .toList(),

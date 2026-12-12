@@ -85,6 +85,7 @@
 
   "categoriesTitle": "Categories",
   "newCategory": "New category",
+  "noCategoriesYet": "No categories yet. Add one to continue.",
   "tabExpense": "Expense",
   "tabIncome": "Income",
   "couldNotLoadCategories": "Could not load categories: {error}",
@@ -102,12 +103,29 @@
   "deleteTransactionTitle": "Delete transaction?",
   "deleteTransactionBody": "This cannot be undone and will reverse its effect on the account balance.",
   "saveChanges": "Save changes",
+  "voiceTransaction": "Voice entry",
+  "voicePrompt": "Say something like \"I spent 500 on lunch\" and I'll fill in the details for you to review.",
+  "startSpeaking": "Start speaking",
+  "listening": "Listening...",
+  "stop": "Stop",
+  "understandingWhatYouSaid": "Working out what you said...",
+  "heardYouSay": "Heard: \"{text}\"",
+  "@heardYouSay": {
+    "placeholders": { "text": { "type": "String" } }
+  },
+  "reviewBeforeSaving": "Review before saving",
+
+  "addReceiptPhoto": "Add receipt photo",
+  "receiptPhoto": "Receipt photo",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
 
   "transferMoney": "Transfer money",
   "fromAccount": "From account",
   "toAccount": "To account",
   "errorSelectBothAccounts": "Select both accounts",
   "errorAccountsMustDiffer": "Source and destination accounts must be different",
+  "needTwoAccountsForTransfer": "You need at least 2 accounts to make a transfer. Add another account to continue.",
 
   "budgetsTitle": "Budgets",
   "noBudgetsYet": "No budgets set for this month yet.",
@@ -179,10 +197,30 @@
   "errorExceedsRemainingBalance": "Cannot exceed remaining balance",
   "saveRepayment": "Save repayment",
 
+  "reportsTitle": "Reports",
+  "seeFullReport": "See full report",
+  "expenseByCategory": "Expense by category",
+  "accountBalances": "Account balances",
+  "savingsTrend6Months": "Savings trend (6 months)",
+  "loansSummaryTitle": "Loans summary",
+  "otherCategory": "Other",
+  "noDataForPeriod": "No data for this period.",
+
+  "couldNotConfirmSession": "Couldn't reach the server to confirm your session. Your login is still saved -- check your connection and try again.",
+
+  "notificationsTitle": "Notifications",
+  "noNotificationsYet": "No notifications yet.",
+
   "settingsTitle": "Settings",
   "language": "Language",
   "languageEnglish": "English",
   "languageNepali": "नेपाली",
+  "calendar": "Calendar",
+  "calendarAd": "AD (Gregorian)",
+  "calendarBs": "BS (Bikram Sambat)",
+  "selectDate": "Select date",
+  "ok": "OK",
+
   "theme": "Theme",
   "themeSystemDefault": "System default",
   "themeLight": "Light",

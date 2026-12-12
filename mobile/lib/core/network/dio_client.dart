@@ -21,8 +21,11 @@ class DioClient {
   DioClient({required SecureStorage storage, required this.onSessionExpired}) : _storage = storage {
     final baseOptions = BaseOptions(
       baseUrl: ApiConfig.baseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 15),
+      // The free hosting tier this talks to can take 30-60s to wake up after
+      // being idle -- a short timeout here would turn that into a hard
+      // failure instead of just a slow-but-successful first request.
+      connectTimeout: const Duration(seconds: 60),
+      receiveTimeout: const Duration(seconds: 60),
     );
 
     _refreshDio = Dio(baseOptions);
@@ -47,7 +50,10 @@ class DioClient {
 
           final newAccessToken = await _refreshAccessToken();
           if (newAccessToken == null) {
-            onSessionExpired();
+            // _doRefresh has already decided whether this was a genuinely
+            // expired/invalid session (and signed the user out) or just a
+            // transient failure (left the stored session alone) -- either
+            // way this one request still fails; its own caller surfaces that.
             handler.next(error);
             return;
           }
@@ -81,8 +87,20 @@ class DioClient {
       final newRefresh = response.data['refresh_token'] as String;
       await _storage.saveTokens(accessToken: newAccess, refreshToken: newRefresh);
       return newAccess;
-    } catch (_) {
-      await _storage.clear();
+    } on DioException catch (e) {
+      // The backend explicitly rejected the refresh token itself (expired,
+      // revoked, or already rotated out) -- this is a real, confirmed
+      // session expiry, so sign out for real.
+      if (e.response?.statusCode == 401) {
+        await _storage.clear();
+        onSessionExpired();
+      }
+      // Anything else -- timeout, no connection, the server waking up from
+      // Render's free-tier cold start, a 5xx -- is transient. The stored
+      // refresh token is presumably still good, so it must survive this:
+      // clearing it here would silently and permanently sign the user out
+      // over what's often just a slow network, which is exactly the "stay
+      // logged in until I log out" behavior this app should not break.
       return null;
     }
   }

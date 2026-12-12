@@ -30,12 +30,13 @@ class AuthApi {
     return User.fromJson(response.data as Map<String, dynamic>);
   }
 
-  Future<User> updatePreferences({String? theme, String? preferredLanguage}) async {
+  Future<User> updatePreferences({String? theme, String? preferredLanguage, String? preferredCalendar}) async {
     final response = await _dio.patch(
       '/users/me/preferences',
       data: {
         if (theme != null) 'theme': theme,
         if (preferredLanguage != null) 'preferred_language': preferredLanguage,
+        if (preferredCalendar != null) 'preferred_calendar': preferredCalendar,
       },
     );
     return User.fromJson(response.data as Map<String, dynamic>);

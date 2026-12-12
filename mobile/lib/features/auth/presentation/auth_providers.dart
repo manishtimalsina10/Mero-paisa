@@ -38,10 +38,27 @@ class AuthController extends Notifier<AuthState> {
     try {
       final user = await ref.read(authApiProvider).getMe();
       state = AuthState.authenticated(user);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        // The interceptor already tried to refresh and the server
+        // confirmed the refresh token itself is invalid -- a real,
+        // confirmed session expiry (it also already cleared storage).
+        state = const AuthState.unauthenticated();
+      } else {
+        // Network error, timeout, cold-start delay, 5xx, ... -- the stored
+        // tokens are presumably still valid. Don't sign the user out over
+        // a connectivity hiccup; let them retry instead.
+        state = const AuthState.bootstrapFailed();
+      }
     } catch (_) {
-      await ref.read(secureStorageProvider).clear();
-      state = const AuthState.unauthenticated();
+      state = const AuthState.bootstrapFailed();
     }
+  }
+
+  /// Called from the splash screen's retry action after a [bootstrapFailed].
+  Future<void> retryBootstrap() async {
+    state = const AuthState.unknown();
+    await _bootstrap();
   }
 
   Future<void> login({required String email, required String password}) async {
@@ -87,8 +104,14 @@ class AuthController extends Notifier<AuthState> {
     state = AuthState.authenticated(user);
   }
 
-  /// Invoked by [DioClient] when a refresh attempt fails -- forces the user
-  /// back to the login screen rather than leaving them on a dead session.
+  Future<void> updateCalendar(String calendar) async {
+    final user = await ref.read(authApiProvider).updatePreferences(preferredCalendar: calendar);
+    state = AuthState.authenticated(user);
+  }
+
+  /// Invoked by [DioClient] only when the server has confirmed (via a real
+  /// 401 on the refresh call itself) that the session is genuinely invalid
+  /// -- not for network errors or timeouts, which leave the session alone.
   Future<void> handleSessionExpired() async {
     if (state.status != AuthStatus.authenticated) return;
     await ref.read(secureStorageProvider).clear();

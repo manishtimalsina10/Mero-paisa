@@ -217,6 +217,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newCategory => 'New category';
 
   @override
+  String get noCategoriesYet => 'No categories yet. Add one to continue.';
+
+  @override
   String get tabExpense => 'Expense';
 
   @override
@@ -260,6 +263,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveChanges => 'Save changes';
 
   @override
+  String get voiceTransaction => 'Voice entry';
+
+  @override
+  String get voicePrompt =>
+      'Say something like \"I spent 500 on lunch\" and I\'ll fill in the details for you to review.';
+
+  @override
+  String get startSpeaking => 'Start speaking';
+
+  @override
+  String get listening => 'Listening...';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String get understandingWhatYouSaid => 'Working out what you said...';
+
+  @override
+  String heardYouSay(String text) {
+    return 'Heard: \"$text\"';
+  }
+
+  @override
+  String get reviewBeforeSaving => 'Review before saving';
+
+  @override
+  String get addReceiptPhoto => 'Add receipt photo';
+
+  @override
+  String get receiptPhoto => 'Receipt photo';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
   String get transferMoney => 'Transfer money';
 
   @override
@@ -274,6 +316,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorAccountsMustDiffer =>
       'Source and destination accounts must be different';
+
+  @override
+  String get needTwoAccountsForTransfer =>
+      'You need at least 2 accounts to make a transfer. Add another account to continue.';
 
   @override
   String get budgetsTitle => 'Budgets';
@@ -425,6 +471,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveRepayment => 'Save repayment';
 
   @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get seeFullReport => 'See full report';
+
+  @override
+  String get expenseByCategory => 'Expense by category';
+
+  @override
+  String get accountBalances => 'Account balances';
+
+  @override
+  String get savingsTrend6Months => 'Savings trend (6 months)';
+
+  @override
+  String get loansSummaryTitle => 'Loans summary';
+
+  @override
+  String get otherCategory => 'Other';
+
+  @override
+  String get noDataForPeriod => 'No data for this period.';
+
+  @override
+  String get couldNotConfirmSession =>
+      'Couldn\'t reach the server to confirm your session. Your login is still saved -- check your connection and try again.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet.';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -435,6 +515,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNepali => 'नेपाली';
+
+  @override
+  String get calendar => 'Calendar';
+
+  @override
+  String get calendarAd => 'AD (Gregorian)';
+
+  @override
+  String get calendarBs => 'BS (Bikram Sambat)';
+
+  @override
+  String get selectDate => 'Select date';
+
+  @override
+  String get ok => 'OK';
 
   @override
   String get theme => 'Theme';

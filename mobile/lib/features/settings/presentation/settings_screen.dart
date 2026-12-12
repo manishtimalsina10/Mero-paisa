@@ -64,6 +64,13 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _showLanguagePicker(context, ref, user?.preferredLanguage),
           ),
+          ListTile(
+            leading: const Icon(Icons.calendar_month_outlined),
+            title: Text(l10n.calendar),
+            subtitle: Text(_calendarLabel(l10n, user?.preferredCalendar)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showCalendarPicker(context, ref, user?.preferredCalendar),
+          ),
           const Divider(),
           if (user != null)
             ListTile(
@@ -83,6 +90,12 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.categoriesTitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/categories'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.bar_chart_outlined),
+            title: Text(l10n.reportsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/reports'),
           ),
           const Divider(),
           ListTile(
@@ -120,6 +133,37 @@ class SettingsScreen extends ConsumerWidget {
 
   String _languageLabel(AppLocalizations l10n, String? language) {
     return language == 'ne' ? l10n.languageNepali : l10n.languageEnglish;
+  }
+
+  String _calendarLabel(AppLocalizations l10n, String? calendar) {
+    return calendar == 'BS' ? l10n.calendarBs : l10n.calendarAd;
+  }
+
+  Future<void> _showCalendarPicker(BuildContext context, WidgetRef ref, String? current) async {
+    final l10n = AppLocalizations.of(context);
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RadioListTile(
+              value: 'AD',
+              groupValue: current,
+              title: Text(l10n.calendarAd),
+              onChanged: (v) => Navigator.pop(context, v),
+            ),
+            RadioListTile(
+              value: 'BS',
+              groupValue: current,
+              title: Text(l10n.calendarBs),
+              onChanged: (v) => Navigator.pop(context, v),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) await ref.read(authControllerProvider.notifier).updateCalendar(selected);
   }
 
   Future<void> _showThemePicker(BuildContext context, WidgetRef ref, String? current) async {

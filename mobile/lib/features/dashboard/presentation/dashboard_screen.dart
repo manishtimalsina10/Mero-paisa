@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/async_state_views.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 import '../../transactions/presentation/transaction_list_tile.dart';
 import 'dashboard_providers.dart';
 
@@ -19,9 +20,22 @@ class DashboardScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final dashboardAsync = ref.watch(dashboardProvider);
     final userName = ref.watch(authControllerProvider).user?.fullName.split(' ').first ?? '';
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(userName.isEmpty ? l10n.appTitle : l10n.greetingHi(userName))),
+      appBar: AppBar(
+        title: Text(userName.isEmpty ? l10n.appTitle : l10n.greetingHi(userName)),
+        actions: [
+          IconButton(
+            onPressed: () => context.push('/notifications'),
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
+        ],
+      ),
       body: dashboardAsync.when(
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(message: e.toString(), onRetry: () => ref.invalidate(dashboardProvider)),
@@ -112,7 +126,11 @@ class DashboardScreen extends ConsumerWidget {
                       onTap: () => context.push('/transactions/new?type=expense'),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
                   Expanded(
                     child: _QuickAction(
                       icon: Icons.swap_horiz,
@@ -120,11 +138,25 @@ class DashboardScreen extends ConsumerWidget {
                       onTap: () => context.push('/transfers/new'),
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _QuickAction(
+                      icon: Icons.mic_none,
+                      label: l10n.voiceTransaction,
+                      onTap: () => context.push('/voice/new'),
+                    ),
+                  ),
                 ],
               ),
               if (summary.categoryBreakdown.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                Text(l10n.whereYourMoneyWent, style: Theme.of(context).textTheme.titleMedium),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(l10n.whereYourMoneyWent, style: Theme.of(context).textTheme.titleMedium),
+                    TextButton(onPressed: () => context.push('/reports'), child: Text(l10n.seeFullReport)),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 AppCard(
                   child: Column(

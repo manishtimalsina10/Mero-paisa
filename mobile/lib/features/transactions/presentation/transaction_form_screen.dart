@@ -1,10 +1,20 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/calendar/bs_date_utils.dart';
+import '../../../core/calendar/unified_date_picker.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../accounts/presentation/accounts_providers.dart';
+import '../../attachments/presentation/attachments_providers.dart';
+import '../../attachments/presentation/receipt_attachment_field.dart';
+import '../../auth/presentation/auth_providers.dart';
 import '../../categories/presentation/categories_providers.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
+import '../../../shared/widgets/empty_prerequisite_card.dart';
 import 'transactions_providers.dart';
 
 /// Add/edit screen for a single income or expense transaction.
@@ -34,6 +44,18 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   bool _isLoadingExisting = false;
   String? _error;
 
+  // Receipt attachment state. Nothing here touches the server until Save,
+  // same as every other field -- a new transaction has no id to attach to
+  // until it's created, and editing shouldn't delete/replace the existing
+  // receipt just because the user backs out without saving.
+  Uint8List? _pendingImageBytes;
+  String? _pendingImageFilename;
+  String? _pendingImageMimeType;
+  String? _existingAttachmentId;
+  Uint8List? _existingImageBytes;
+  bool _isLoadingAttachment = false;
+  bool _removeExistingAttachment = false;
+
   bool get _isEditing => widget.transactionId != null;
 
   @override
@@ -59,6 +81,70 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     } finally {
       if (mounted) setState(() => _isLoadingExisting = false);
     }
+    unawaited(_loadExistingAttachment());
+  }
+
+  Future<void> _loadExistingAttachment() async {
+    setState(() => _isLoadingAttachment = true);
+    try {
+      final attachments = await ref
+          .read(attachmentsApiProvider)
+          .listForOwner(ownerType: 'transaction', ownerId: widget.transactionId!);
+      if (attachments.isNotEmpty) {
+        final attachment = attachments.first;
+        final bytes = await ref.read(attachmentsApiProvider).content(attachment.id);
+        if (mounted) {
+          setState(() {
+            _existingAttachmentId = attachment.id;
+            _existingImageBytes = bytes;
+          });
+        }
+      }
+    } catch (_) {
+      // A missing/failed receipt preview shouldn't block editing the transaction itself.
+    } finally {
+      if (mounted) setState(() => _isLoadingAttachment = false);
+    }
+  }
+
+  void _onPickImage(Uint8List bytes, String filename, String mimeType) {
+    setState(() {
+      _pendingImageBytes = bytes;
+      _pendingImageFilename = filename;
+      _pendingImageMimeType = mimeType;
+      _removeExistingAttachment = false;
+    });
+  }
+
+  void _onRemoveImage() {
+    setState(() {
+      if (_pendingImageBytes != null) {
+        _pendingImageBytes = null;
+        _pendingImageFilename = null;
+        _pendingImageMimeType = null;
+      } else if (_existingAttachmentId != null) {
+        _removeExistingAttachment = true;
+        _existingImageBytes = null;
+      }
+    });
+  }
+
+  Future<void> _syncAttachment(String transactionId) async {
+    final api = ref.read(attachmentsApiProvider);
+    if (_pendingImageBytes != null) {
+      if (_existingAttachmentId != null) {
+        await api.delete(_existingAttachmentId!);
+      }
+      await api.upload(
+        ownerType: 'transaction',
+        ownerId: transactionId,
+        filename: _pendingImageFilename!,
+        mimeType: _pendingImageMimeType!,
+        bytes: _pendingImageBytes!,
+      );
+    } else if (_removeExistingAttachment && _existingAttachmentId != null) {
+      await api.delete(_existingAttachmentId!);
+    }
   }
 
   @override
@@ -70,8 +156,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickDate(
+      context,
+      ref,
       initialDate: _date,
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 1)),
@@ -92,8 +179,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       _error = null;
     });
     try {
+      String transactionId;
       if (_isEditing) {
-        await ref.read(transactionsApiProvider).update(
+        final updated = await ref.read(transactionsApiProvider).update(
               widget.transactionId!,
               amount: _amountController.text.trim(),
               accountId: _accountId,
@@ -102,8 +190,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               notes: _notesController.text.trim(),
               transactionDate: _date,
             );
+        transactionId = updated.id;
       } else {
-        await ref.read(transactionsApiProvider).create(
+        final created = await ref.read(transactionsApiProvider).create(
               type: _type,
               amount: _amountController.text.trim(),
               accountId: _accountId!,
@@ -112,6 +201,14 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               notes: _notesController.text.trim(),
               transactionDate: _date,
             );
+        transactionId = created.id;
+      }
+      try {
+        await _syncAttachment(transactionId);
+      } catch (_) {
+        // The transaction itself is already saved; a receipt upload hiccup
+        // must never look like the whole save failed (per the "attachments
+        // are always optional" rule) -- the user can retry from edit mode.
       }
       ref.invalidate(accountsListProvider);
       ref.invalidate(dashboardProvider);
@@ -150,6 +247,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     final l10n = AppLocalizations.of(context);
     final accountsAsync = ref.watch(accountsListProvider);
     final categoriesAsync = ref.watch(categoriesByKindProvider(_type));
+    final user = ref.watch(authControllerProvider).user;
+    final useBsCalendar = user?.preferredCalendar == 'BS';
+    final isNepali = Localizations.localeOf(context).languageCode == 'ne';
 
     return Scaffold(
       appBar: AppBar(
@@ -192,33 +292,51 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                     accountsAsync.when(
                       loading: () => const LinearProgressIndicator(),
                       error: (e, _) => Text(l10n.couldNotLoadAccounts(e.toString())),
-                      data: (accounts) => DropdownButtonFormField<String>(
-                        initialValue: _accountId,
-                        decoration: InputDecoration(labelText: l10n.account),
-                        items: accounts
-                            .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
-                            .toList(),
-                        onChanged: (value) => setState(() => _accountId = value),
-                      ),
+                      data: (accounts) {
+                        if (accounts.isEmpty) {
+                          return EmptyPrerequisiteCard(
+                            message: l10n.noAccountsYet,
+                            actionLabel: l10n.addAccount,
+                            onTap: () => context.push('/accounts'),
+                          );
+                        }
+                        return DropdownButtonFormField<String>(
+                          initialValue: _accountId,
+                          decoration: InputDecoration(labelText: l10n.account),
+                          items: accounts
+                              .map((a) => DropdownMenuItem(value: a.id, child: Text(a.name)))
+                              .toList(),
+                          onChanged: (value) => setState(() => _accountId = value),
+                        );
+                      },
                     ),
                     const SizedBox(height: 12),
                     categoriesAsync.when(
                       loading: () => const LinearProgressIndicator(),
                       error: (e, _) => Text(l10n.couldNotLoadCategories(e.toString())),
-                      data: (categories) => DropdownButtonFormField<String>(
-                        initialValue: categories.any((c) => c.id == _categoryId) ? _categoryId : null,
-                        decoration: InputDecoration(labelText: l10n.category),
-                        items: categories
-                            .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
-                            .toList(),
-                        onChanged: (value) => setState(() => _categoryId = value),
-                      ),
+                      data: (categories) {
+                        if (categories.isEmpty) {
+                          return EmptyPrerequisiteCard(
+                            message: l10n.noCategoriesYet,
+                            actionLabel: l10n.newCategory,
+                            onTap: () => context.push('/categories'),
+                          );
+                        }
+                        return DropdownButtonFormField<String>(
+                          initialValue: categories.any((c) => c.id == _categoryId) ? _categoryId : null,
+                          decoration: InputDecoration(labelText: l10n.category),
+                          items: categories
+                              .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+                              .toList(),
+                          onChanged: (value) => setState(() => _categoryId = value),
+                        );
+                      },
                     ),
                     const SizedBox(height: 12),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.date),
-                      subtitle: Text('${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}'),
+                      subtitle: Text(formatDateForDisplay(_date, useBsCalendar: useBsCalendar, isNepali: isNepali)),
                       trailing: const Icon(Icons.calendar_today_outlined),
                       onTap: _pickDate,
                     ),
@@ -232,6 +350,13 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                       controller: _notesController,
                       decoration: InputDecoration(labelText: l10n.notesOptional),
                       maxLines: 2,
+                    ),
+                    const SizedBox(height: 16),
+                    ReceiptAttachmentField(
+                      imageBytes: _pendingImageBytes ?? _existingImageBytes,
+                      isLoading: _isLoadingAttachment,
+                      onPick: _onPickImage,
+                      onRemove: _onRemoveImage,
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 12),

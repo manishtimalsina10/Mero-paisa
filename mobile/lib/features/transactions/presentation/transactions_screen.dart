@@ -38,6 +38,15 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(transactionsListProvider);
 
+    // A failed "load more" (scrolling to the bottom) doesn't replace the
+    // already-visible list with an error screen -- without this, the
+    // failure was silently swallowed with no feedback at all.
+    ref.listen(transactionsListProvider, (previous, next) {
+      if (next.error != null && next.error != previous?.error && next.items.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(next.error!)));
+      }
+    });
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.transactionsTitle),
