@@ -11,7 +11,10 @@ class ApiException implements Exception {
   factory ApiException.fromDioException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionError:
-        return const ApiException('Could not reach the server. Check your connection and try again.');
+        // TEMPORARY: appending the raw error so testers can screenshot it
+        // back to us -- this is an active bug investigation, remove the
+        // "(...)" suffix once the real cause is found and fixed.
+        return ApiException('Could not reach the server. Check your connection and try again. (${e.error})');
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
@@ -19,7 +22,7 @@ class ApiException implements Exception {
         // wake up after being idle -- a plain "something went wrong" here
         // would be actively misleading, since retrying (rather than giving
         // up) is usually exactly the right move.
-        return const ApiException('The server is taking longer than usual to respond. Please try again in a moment.');
+        return ApiException('The server is taking longer than usual to respond. Please try again in a moment. (${e.type})');
       default:
         break;
     }
