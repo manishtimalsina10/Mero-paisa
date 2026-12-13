@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/calendar/bs_date_utils.dart';
 import '../../../core/calendar/unified_date_picker.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../accounts/presentation/accounts_providers.dart';
 import '../../attachments/presentation/attachments_providers.dart';
@@ -76,6 +78,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       _descriptionController.text = txn.description ?? '';
       _notesController.text = txn.notes ?? '';
       _date = DateTime.parse(txn.transactionDate);
+    } on DioException catch (e) {
+      _error = ApiException.fromDioException(e).toString();
     } catch (e) {
       _error = e.toString();
     } finally {
@@ -214,6 +218,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       ref.invalidate(dashboardProvider);
       ref.read(transactionsListProvider.notifier).refresh();
       if (mounted) Navigator.of(context).pop();
+    } on DioException catch (e) {
+      setState(() => _error = ApiException.fromDioException(e).toString());
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {

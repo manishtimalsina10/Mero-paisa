@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/transactions_api.dart';
 import '../domain/transaction.dart';
@@ -98,6 +100,8 @@ class TransactionsListController extends Notifier<TransactionsListState> {
             pageSize: _pageSize,
           );
       state = state.copyWith(items: result.items, total: result.total, isLoading: false, page: 1);
+    } on DioException catch (e) {
+      state = state.copyWith(isLoading: false, error: ApiException.fromDioException(e).toString());
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
@@ -122,6 +126,8 @@ class TransactionsListController extends Notifier<TransactionsListState> {
         isLoadingMore: false,
         page: nextPage,
       );
+    } on DioException catch (e) {
+      state = state.copyWith(isLoadingMore: false, error: ApiException.fromDioException(e).toString());
     } catch (e) {
       state = state.copyWith(isLoadingMore: false, error: e.toString());
     }

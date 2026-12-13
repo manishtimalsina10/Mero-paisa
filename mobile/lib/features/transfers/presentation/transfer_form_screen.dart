@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/calendar/bs_date_utils.dart';
 import '../../../core/calendar/unified_date_picker.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../accounts/presentation/accounts_providers.dart';
 import '../../auth/presentation/auth_providers.dart';
@@ -63,6 +65,8 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
       ref.invalidate(dashboardProvider);
       ref.read(transactionsListProvider.notifier).refresh();
       if (mounted) Navigator.of(context).pop();
+    } on DioException catch (e) {
+      setState(() => _error = ApiException.fromDioException(e).toString());
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {

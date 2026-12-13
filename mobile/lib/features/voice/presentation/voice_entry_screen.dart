@@ -1,8 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
+import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_prerequisite_card.dart';
 import '../../accounts/presentation/accounts_providers.dart';
@@ -145,6 +147,8 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
       ref.invalidate(dashboardProvider);
       ref.read(transactionsListProvider.notifier).refresh();
       if (mounted) Navigator.of(context).pop();
+    } on DioException catch (e) {
+      setState(() => _error = ApiException.fromDioException(e).toString());
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {

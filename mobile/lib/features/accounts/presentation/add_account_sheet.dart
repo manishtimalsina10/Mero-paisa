@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../dashboard/presentation/dashboard_providers.dart';
 import '../domain/account.dart';
@@ -44,6 +46,8 @@ class _AddAccountSheetState extends ConsumerState<_AddAccountSheet> {
       ref.invalidate(accountsListProvider);
       ref.invalidate(dashboardProvider);
       if (mounted) Navigator.of(context).pop();
+    } on DioException catch (e) {
+      setState(() => _error = ApiException.fromDioException(e).toString());
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {

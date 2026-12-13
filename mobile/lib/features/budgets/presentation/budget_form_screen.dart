@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_prerequisite_card.dart';
 import '../../categories/presentation/categories_providers.dart';
@@ -50,6 +52,8 @@ class _BudgetFormScreenState extends ConsumerState<BudgetFormScreen> {
           );
       ref.invalidate(budgetsSummaryProvider);
       if (mounted) Navigator.of(context).pop();
+    } on DioException catch (e) {
+      setState(() => _error = ApiException.fromDioException(e).toString());
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
