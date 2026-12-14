@@ -130,8 +130,6 @@ class _TransactionSuggestionCard extends ConsumerWidget {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (sheetContext, setState) {
-            final accountsAsync = ref.watch(accountsListProvider);
-            final categoriesAsync = ref.watch(categoriesByKindProvider(type));
             return Padding(
               padding: EdgeInsets.only(
                 left: 20,
@@ -145,26 +143,40 @@ class _TransactionSuggestionCard extends ConsumerWidget {
                 children: [
                   Text(l10n.confirmDetectedTransaction, style: Theme.of(sheetContext).textTheme.titleMedium),
                   const SizedBox(height: 16),
-                  accountsAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (e, _) => Text(e.toString()),
-                    data: (accounts) => DropdownButtonFormField<String>(
-                      initialValue: accountId,
-                      decoration: InputDecoration(labelText: l10n.account),
-                      items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
-                      onChanged: (v) => setState(() => accountId = v),
-                    ),
+                  // A Consumer (not the outer StatefulBuilder's captured `ref`) is required here:
+                  // a modal bottom sheet is pushed as its own route, outside this card's widget
+                  // subtree, so a ref.watch() tied to the card's element never reaches this UI
+                  // when the provider resolves -- it would be stuck on the loading spinner forever.
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final accountsAsync = ref.watch(accountsListProvider);
+                      return accountsAsync.when(
+                        loading: () => const LinearProgressIndicator(),
+                        error: (e, _) => Text(e.toString()),
+                        data: (accounts) => DropdownButtonFormField<String>(
+                          initialValue: accountId,
+                          decoration: InputDecoration(labelText: l10n.account),
+                          items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
+                          onChanged: (v) => setState(() => accountId = v),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 12),
-                  categoriesAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (e, _) => Text(e.toString()),
-                    data: (categories) => DropdownButtonFormField<String>(
-                      initialValue: categoryId,
-                      decoration: InputDecoration(labelText: l10n.category),
-                      items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
-                      onChanged: (v) => setState(() => categoryId = v),
-                    ),
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final categoriesAsync = ref.watch(categoriesByKindProvider(type));
+                      return categoriesAsync.when(
+                        loading: () => const LinearProgressIndicator(),
+                        error: (e, _) => Text(e.toString()),
+                        data: (categories) => DropdownButtonFormField<String>(
+                          initialValue: categoryId,
+                          decoration: InputDecoration(labelText: l10n.category),
+                          items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                          onChanged: (v) => setState(() => categoryId = v),
+                        ),
+                      );
+                    },
                   ),
                   if (error != null) ...[
                     const SizedBox(height: 8),
@@ -275,7 +287,6 @@ class _TransferSuggestionCard extends ConsumerWidget {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (sheetContext, setState) {
-            final accountsAsync = ref.watch(accountsListProvider);
             return Padding(
               padding: EdgeInsets.only(
                 left: 20,
@@ -289,26 +300,34 @@ class _TransferSuggestionCard extends ConsumerWidget {
                 children: [
                   Text(l10n.confirmDetectedTransfer, style: Theme.of(sheetContext).textTheme.titleMedium),
                   const SizedBox(height: 16),
-                  accountsAsync.when(
-                    loading: () => const LinearProgressIndicator(),
-                    error: (e, _) => Text(e.toString()),
-                    data: (accounts) => Column(
-                      children: [
-                        DropdownButtonFormField<String>(
-                          initialValue: fromAccountId,
-                          decoration: InputDecoration(labelText: l10n.fromAccount),
-                          items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
-                          onChanged: (v) => setState(() => fromAccountId = v),
+                  // See the comment in _showConfirmSheet above -- a Consumer, not the outer
+                  // StatefulBuilder's captured `ref`, is required for this modal route to ever
+                  // see the provider resolve.
+                  Consumer(
+                    builder: (context, ref, _) {
+                      final accountsAsync = ref.watch(accountsListProvider);
+                      return accountsAsync.when(
+                        loading: () => const LinearProgressIndicator(),
+                        error: (e, _) => Text(e.toString()),
+                        data: (accounts) => Column(
+                          children: [
+                            DropdownButtonFormField<String>(
+                              initialValue: fromAccountId,
+                              decoration: InputDecoration(labelText: l10n.fromAccount),
+                              items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
+                              onChanged: (v) => setState(() => fromAccountId = v),
+                            ),
+                            const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              initialValue: toAccountId,
+                              decoration: InputDecoration(labelText: l10n.toAccount),
+                              items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
+                              onChanged: (v) => setState(() => toAccountId = v),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          initialValue: toAccountId,
-                          decoration: InputDecoration(labelText: l10n.toAccount),
-                          items: accounts.map((a) => DropdownMenuItem(value: a.id, child: Text(a.name))).toList(),
-                          onChanged: (v) => setState(() => toAccountId = v),
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                   if (error != null) ...[
                     const SizedBox(height: 8),
