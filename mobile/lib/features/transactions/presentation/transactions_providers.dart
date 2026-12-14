@@ -2,11 +2,17 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/local/local_apis.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/transactions_api.dart';
 import '../domain/transaction.dart';
 
-final transactionsApiProvider = Provider<TransactionsApi>((ref) => TransactionsApi(ref.read(dioProvider)));
+/// Network API when signed in; the on-device implementation in offline guest mode.
+final transactionsApiProvider = Provider<TransactionsApi>(
+  (ref) => ref.watch(isGuestProvider)
+      ? LocalTransactionsApi(ref.read(guestStoreProvider))
+      : TransactionsApi(ref.read(dioProvider)),
+);
 
 class TransactionFilters {
   final String? accountId;
@@ -84,6 +90,8 @@ class TransactionsListController extends Notifier<TransactionsListState> {
 
   @override
   TransactionsListState build() {
+    // Rebuild (and reload) when switching between guest and signed-in data.
+    ref.watch(transactionsApiProvider);
     Future.microtask(load);
     return const TransactionsListState();
   }

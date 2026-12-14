@@ -11,12 +11,16 @@ import '../../../shared/widgets/async_state_views.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../domain/loan.dart';
 import 'loans_providers.dart';
+import '../../../shared/widgets/guest_locked_view.dart';
 
 class LoansScreen extends ConsumerWidget {
   const LoansScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Server-only feature: in offline guest mode show the sign-in prompt
+    // instead, before any network-backed provider is watched.
+    if (ref.watch(isGuestProvider)) return GuestLockedScaffold(title: AppLocalizations.of(context).loansTitle);
     final l10n = AppLocalizations.of(context);
     final loansAsync = ref.watch(loansListProvider);
 

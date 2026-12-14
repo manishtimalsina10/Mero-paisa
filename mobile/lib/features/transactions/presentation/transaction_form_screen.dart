@@ -85,7 +85,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     } finally {
       if (mounted) setState(() => _isLoadingExisting = false);
     }
-    unawaited(_loadExistingAttachment());
+    // Receipts are stored on the server; an offline guest has none.
+    if (!ref.read(isGuestProvider)) unawaited(_loadExistingAttachment());
   }
 
   Future<void> _loadExistingAttachment() async {
@@ -357,13 +358,15 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                       decoration: InputDecoration(labelText: l10n.notesOptional),
                       maxLines: 2,
                     ),
-                    const SizedBox(height: 16),
-                    ReceiptAttachmentField(
-                      imageBytes: _pendingImageBytes ?? _existingImageBytes,
-                      isLoading: _isLoadingAttachment,
-                      onPick: _onPickImage,
-                      onRemove: _onRemoveImage,
-                    ),
+                    if (!ref.watch(isGuestProvider)) ...[
+                      const SizedBox(height: 16),
+                      ReceiptAttachmentField(
+                        imageBytes: _pendingImageBytes ?? _existingImageBytes,
+                        isLoading: _isLoadingAttachment,
+                        onPick: _onPickImage,
+                        onRemove: _onRemoveImage,
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 12),
                       Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),

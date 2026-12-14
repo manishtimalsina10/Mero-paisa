@@ -13,6 +13,8 @@ import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../transactions/presentation/transactions_providers.dart';
 import '../domain/parsed_transaction.dart';
 import 'voice_providers.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../../shared/widgets/guest_locked_view.dart';
 
 enum _Stage { idle, listening, processing, preview }
 
@@ -50,7 +52,8 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   @override
   void initState() {
     super.initState();
-    _initSpeech();
+    // Voice entry is locked in offline guest mode, so don't ask for the mic.
+    if (!ref.read(isGuestProvider)) _initSpeech();
   }
 
   Future<void> _initSpeech() async {
@@ -158,6 +161,9 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Server-only feature: in offline guest mode show the sign-in prompt
+    // instead, before any network-backed provider is watched.
+    if (ref.watch(isGuestProvider)) return GuestLockedScaffold(title: AppLocalizations.of(context).voiceTransaction);
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.voiceTransaction)),

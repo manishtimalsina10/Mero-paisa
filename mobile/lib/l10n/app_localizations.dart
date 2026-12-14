@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1243,6 +1240,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Looks like a transfer between your accounts'**
   String get looksLikeATransfer;
+
+  /// No description provided for @guestModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re using Mero Paisa offline'**
+  String get guestModeTitle;
+
+  /// No description provided for @guestModeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is saved only on this device. Sign in to back it up and sync it to your account.'**
+  String get guestModeBody;
+
+  /// No description provided for @signInToSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to sync'**
+  String get signInToSync;
+
+  /// No description provided for @guestFeatureLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature needs an account. Sign in to sync to use it.'**
+  String get guestFeatureLocked;
+
+  /// No description provided for @guestSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in will upload what you added as a guest to that account.'**
+  String get guestSignInHint;
+
+  /// No description provided for @guestProfileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline guest'**
+  String get guestProfileSubtitle;
+
+  /// No description provided for @deleteGuestData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete guest data'**
+  String get deleteGuestData;
+
+  /// No description provided for @deleteGuestDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete guest data?'**
+  String get deleteGuestDataTitle;
+
+  /// No description provided for @deleteGuestDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes the accounts, categories and transactions saved on this device. This can\'t be undone.'**
+  String get deleteGuestDataBody;
 }
 
 class _AppLocalizationsDelegate

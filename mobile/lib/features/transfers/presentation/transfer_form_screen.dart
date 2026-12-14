@@ -13,6 +13,7 @@ import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../transactions/presentation/transactions_providers.dart';
 import '../../../shared/widgets/empty_prerequisite_card.dart';
 import 'transfers_providers.dart';
+import '../../../shared/widgets/guest_locked_view.dart';
 
 class TransferFormScreen extends ConsumerStatefulWidget {
   const TransferFormScreen({super.key});
@@ -76,6 +77,9 @@ class _TransferFormScreenState extends ConsumerState<TransferFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Server-only feature: in offline guest mode show the sign-in prompt
+    // instead, before any network-backed provider is watched.
+    if (ref.watch(isGuestProvider)) return GuestLockedScaffold(title: AppLocalizations.of(context).transferMoney);
     final l10n = AppLocalizations.of(context);
     final accountsAsync = ref.watch(accountsListProvider);
 

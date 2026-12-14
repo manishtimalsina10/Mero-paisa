@@ -256,5 +256,15 @@
   "confirm": "Confirm",
   "confirmDetectedTransaction": "Confirm transaction",
   "confirmDetectedTransfer": "Confirm transfer",
-  "looksLikeATransfer": "Looks like a transfer between your accounts"
+  "looksLikeATransfer": "Looks like a transfer between your accounts",
+
+  "guestModeTitle": "You're using Mero Paisa offline",
+  "guestModeBody": "Your data is saved only on this device. Sign in to back it up and sync it to your account.",
+  "signInToSync": "Sign in to sync",
+  "guestFeatureLocked": "This feature needs an account. Sign in to sync to use it.",
+  "guestSignInHint": "Signing in will upload what you added as a guest to that account.",
+  "guestProfileSubtitle": "Offline guest",
+  "deleteGuestData": "Delete guest data",
+  "deleteGuestDataTitle": "Delete guest data?",
+  "deleteGuestDataBody": "This permanently deletes the accounts, categories and transactions saved on this device. This can't be undone."
 }

@@ -1,19 +1,31 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
+import '../../../core/local/guest_store.dart';
+import '../../../core/local/guest_sync_service.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/storage/secure_storage.dart';
+import '../../accounts/data/accounts_api.dart';
+import '../../categories/data/categories_api.dart';
+import '../../transactions/data/transactions_api.dart';
 import '../data/auth_api.dart';
 import 'auth_state.dart';
 
 final secureStorageProvider = Provider<SecureStorage>((ref) => SecureStorage.instance);
 
+/// On-device store backing offline guest mode.
+final guestStoreProvider = Provider<GuestStore>((ref) => GuestStore());
+
+/// True while the app runs in offline guest mode. Data providers watch this
+/// to swap between the network APIs and their on-device implementations.
+final isGuestProvider = Provider<bool>((ref) => ref.watch(authControllerProvider.select((s) => s.isGuest)));
+
 final dioClientProvider = Provider<DioClient>((ref) {
   return DioClient(
     storage: ref.read(secureStorageProvider),
     onSessionExpired: () => ref.read(authControllerProvider.notifier).handleSessionExpired(),
+    isNetworkBlocked: () => ref.read(authControllerProvider.notifier).isNetworkBlocked,
   );
 });
 
@@ -24,6 +36,15 @@ final authApiProvider = Provider<AuthApi>((ref) => AuthApi(ref.read(dioProvider)
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 
 class AuthController extends Notifier<AuthState> {
+  /// Set only while a guest is signing in (login/register + uploading their
+  /// guest data) -- the one moment a guest session may use the network.
+  bool _signingInFromGuest = false;
+
+  /// Read by [DioClient] before every request.
+  bool get isNetworkBlocked => state.isGuest && !_signingInFromGuest;
+
+  GuestStore get _guestStore => ref.read(guestStoreProvider);
+
   @override
   AuthState build() {
     _bootstrap();
@@ -31,6 +52,18 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> _bootstrap() async {
+    // A guest session lives entirely on the device: restore it from local
+    // storage alone -- no token, no server round trip, works with no internet.
+    try {
+      final guestUser = await _guestStore.activeGuestUser();
+      if (guestUser != null) {
+        state = AuthState.guest(guestUser);
+        return;
+      }
+    } catch (_) {
+      // Unreadable guest file: fall through to the normal signed-in check.
+    }
+
     final token = await ref.read(secureStorageProvider).readAccessToken();
     if (token == null) {
       state = const AuthState.unauthenticated();
@@ -63,35 +96,79 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> login({required String email, required String password}) async {
+    final fromGuest = state.isGuest;
+    _signingInFromGuest = fromGuest;
     try {
       final (access, refresh) = await ref.read(authApiProvider).login(email: email, password: password);
       await ref.read(secureStorageProvider).saveTokens(accessToken: access, refreshToken: refresh);
       final user = await ref.read(authApiProvider).getMe();
+      if (fromGuest) await _syncGuestDataOrRollBack();
       state = AuthState.authenticated(user);
     } on DioException catch (e) {
+      if (fromGuest) await ref.read(secureStorageProvider).clear();
       throw ApiException.fromDioException(e);
+    } finally {
+      _signingInFromGuest = false;
     }
   }
 
   Future<void> register({required String email, required String password, required String fullName}) async {
+    _signingInFromGuest = state.isGuest;
     try {
       await ref.read(authApiProvider).register(email: email, password: password, fullName: fullName);
       await login(email: email, password: password);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
+    } finally {
+      _signingInFromGuest = false;
     }
   }
 
-  /// Creates a real, ordinary backend account behind the scenes with a
-  /// generated email/password, so "guest" just means "skipped typing a
-  /// name and password" -- every other feature (sync, persistence across
-  /// launches, etc.) works exactly like a normal account, because it is one.
+  /// Uploads the guest's on-device data to the account just signed in to,
+  /// then removes the local copy. If anything fails, the sign-in is undone
+  /// (tokens cleared) and the app stays in guest mode with every record
+  /// still on the device; what did upload is remembered, so retrying picks
+  /// up where it stopped.
+  Future<void> _syncGuestDataOrRollBack() async {
+    final dio = ref.read(dioProvider);
+    try {
+      await GuestSyncService(
+        store: _guestStore,
+        accounts: AccountsApi(dio),
+        categories: CategoriesApi(dio),
+        transactions: TransactionsApi(dio),
+        auth: ref.read(authApiProvider),
+      ).upload();
+    } catch (e) {
+      await ref.read(secureStorageProvider).clear();
+      final reason = e is DioException ? ApiException.fromDioException(e).message : e.toString();
+      throw ApiException(
+        "Signed in, but your guest data couldn't be synced ($reason). "
+        "It's still saved on this device -- please try again.",
+      );
+    }
+    await _guestStore.deleteAll();
+  }
+
+  /// Starts (or resumes) an offline guest session: a local flag and guest
+  /// profile in the on-device store. Makes no network calls at all.
   Future<void> continueAsGuest() async {
-    final id = const Uuid().v4();
-    await register(email: 'guest-$id@meropaisa-guest.app', password: id, fullName: 'Guest');
+    final user = await _guestStore.startSession();
+    state = AuthState.guest(user);
+  }
+
+  /// Permanently removes the guest's on-device data and leaves guest mode.
+  Future<void> deleteGuestData() async {
+    await _guestStore.deleteAll();
+    state = const AuthState.unauthenticated();
   }
 
   Future<void> logout() async {
+    if (state.isGuest) {
+      // Guest data stays on the device; "Continue as guest" resumes it.
+      state = const AuthState.unauthenticated();
+      return;
+    }
     final refreshToken = await ref.read(secureStorageProvider).readRefreshToken();
     if (refreshToken != null) {
       try {
@@ -104,18 +181,27 @@ class AuthController extends Notifier<AuthState> {
     state = const AuthState.unauthenticated();
   }
 
-  Future<void> updateTheme(String theme) async {
-    final user = await ref.read(authApiProvider).updatePreferences(theme: theme);
-    state = AuthState.authenticated(user);
-  }
+  Future<void> updateTheme(String theme) => _updatePreferences(theme: theme);
 
-  Future<void> updateLanguage(String languageCode) async {
-    final user = await ref.read(authApiProvider).updatePreferences(preferredLanguage: languageCode);
-    state = AuthState.authenticated(user);
-  }
+  Future<void> updateLanguage(String languageCode) => _updatePreferences(preferredLanguage: languageCode);
 
-  Future<void> updateCalendar(String calendar) async {
-    final user = await ref.read(authApiProvider).updatePreferences(preferredCalendar: calendar);
+  Future<void> updateCalendar(String calendar) => _updatePreferences(preferredCalendar: calendar);
+
+  Future<void> _updatePreferences({String? theme, String? preferredLanguage, String? preferredCalendar}) async {
+    if (state.isGuest) {
+      final user = await _guestStore.updateGuestUser(
+        theme: theme,
+        preferredLanguage: preferredLanguage,
+        preferredCalendar: preferredCalendar,
+      );
+      state = AuthState.guest(user);
+      return;
+    }
+    final user = await ref.read(authApiProvider).updatePreferences(
+          theme: theme,
+          preferredLanguage: preferredLanguage,
+          preferredCalendar: preferredCalendar,
+        );
     state = AuthState.authenticated(user);
   }
 

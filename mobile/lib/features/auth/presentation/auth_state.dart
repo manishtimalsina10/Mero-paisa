@@ -16,6 +16,11 @@ enum AuthStatus {
   /// retryable failure to confirm it, so the UI should offer a retry
   /// instead of silently dropping the user back to the login screen.
   bootstrapFailed,
+
+  /// Offline guest session: everything is read from and written to the
+  /// on-device guest store, and the network is never touched. Restored at
+  /// startup from local storage alone -- no token, no server check.
+  guest,
 }
 
 class AuthState {
@@ -28,4 +33,7 @@ class AuthState {
   const AuthState.unauthenticated() : this(status: AuthStatus.unauthenticated);
   const AuthState.authenticated(User user) : this(status: AuthStatus.authenticated, user: user);
   const AuthState.bootstrapFailed() : this(status: AuthStatus.bootstrapFailed);
+  const AuthState.guest(User user) : this(status: AuthStatus.guest, user: user);
+
+  bool get isGuest => status == AuthStatus.guest;
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/guest_locked_view.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../detected_signals/presentation/notification_capture_controller.dart';
 import '../../messaging/presentation/messaging_providers.dart';
@@ -50,15 +51,37 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _confirmDeleteGuestData(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteGuestDataTitle),
+        content: Text(l10n.deleteGuestDataBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.deleteGuestData),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await ref.read(authControllerProvider.notifier).deleteGuestData();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authControllerProvider).user;
+    final isGuest = ref.watch(isGuestProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
+          if (isGuest) const GuestSyncCard(),
           ListTile(
             leading: const Icon(Icons.language_outlined),
             title: Text(l10n.language),
@@ -78,7 +101,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.person)),
               title: Text(user.fullName),
-              subtitle: Text(user.email),
+              subtitle: Text(isGuest ? l10n.guestProfileSubtitle : user.email),
             ),
           const Divider(),
           ListTile(
@@ -99,24 +122,27 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/reports'),
           ),
-          ListTile(
-            leading: const Icon(Icons.chat_outlined),
-            title: Text(l10n.connectMessagingBot),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _showConnectMessagingBotDialog(context, ref),
-          ),
-          ListTile(
-            leading: const Icon(Icons.notifications_active_outlined),
-            title: Text(l10n.detectTransactionsFromNotifications),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _showNotificationDetectionDialog(context, ref),
-          ),
-          ListTile(
-            leading: const Icon(Icons.fact_check_outlined),
-            title: Text(l10n.reviewDetectedTransactionsTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/detected-signals'),
-          ),
+          // Server-backed integrations: hidden for an offline guest.
+          if (!isGuest) ...[
+            ListTile(
+              leading: const Icon(Icons.chat_outlined),
+              title: Text(l10n.connectMessagingBot),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _showConnectMessagingBotDialog(context, ref),
+            ),
+            ListTile(
+              leading: const Icon(Icons.notifications_active_outlined),
+              title: Text(l10n.detectTransactionsFromNotifications),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _showNotificationDetectionDialog(context, ref),
+            ),
+            ListTile(
+              leading: const Icon(Icons.fact_check_outlined),
+              title: Text(l10n.reviewDetectedTransactionsTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/detected-signals'),
+            ),
+          ],
           const Divider(),
           ListTile(
             title: Text(l10n.theme),
@@ -125,16 +151,29 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _showThemePicker(context, ref, user?.theme),
           ),
           const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: Text(l10n.logOut),
-            onTap: () => _confirmLogout(context, ref),
-          ),
-          ListTile(
-            leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-            title: Text(l10n.deleteAccountAction, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            onTap: () => _confirmDeleteAccount(context, ref),
-          ),
+          if (isGuest) ...[
+            ListTile(
+              leading: const Icon(Icons.cloud_upload_outlined),
+              title: Text(l10n.signInToSync),
+              onTap: () => context.push('/login'),
+            ),
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+              title: Text(l10n.deleteGuestData, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              onTap: () => _confirmDeleteGuestData(context, ref),
+            ),
+          ] else ...[
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: Text(l10n.logOut),
+              onTap: () => _confirmLogout(context, ref),
+            ),
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
+              title: Text(l10n.deleteAccountAction, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              onTap: () => _confirmDeleteAccount(context, ref),
+            ),
+          ],
         ],
       ),
     );

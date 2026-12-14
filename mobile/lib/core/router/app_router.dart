@@ -43,6 +43,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       if (authStatus == AuthStatus.unauthenticated) {
         return isAuthRoute ? null : '/login';
       }
+      if (authStatus == AuthStatus.guest) {
+        // A local guest session is trusted as-is (no remote token check) and
+        // goes straight to the app. Login/register stay reachable so the
+        // guest can "Sign in to sync".
+        return loc == '/splash' ? '/' : null;
+      }
       // authenticated
       if (isAuthRoute || loc == '/splash') return '/';
       return null;
