@@ -46,6 +46,9 @@ class TransactionsApi {
     String? description,
     String? notes,
     required DateTime transactionDate,
+    // Lets a caller retry safely (the server replays the first response for
+    // a repeated key); guest-data sync passes the local transaction id here.
+    String? idempotencyKey,
   }) async {
     final response = await _dio.post(
       '/transactions',
@@ -58,7 +61,7 @@ class TransactionsApi {
         if (notes != null && notes.isNotEmpty) 'notes': notes,
         'transaction_date': _isoDate(transactionDate),
       },
-      options: Options(headers: {'Idempotency-Key': const Uuid().v4()}),
+      options: Options(headers: {'Idempotency-Key': idempotencyKey ?? const Uuid().v4()}),
     );
     return Transaction.fromJson(response.data as Map<String, dynamic>);
   }

@@ -628,4 +628,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get looksLikeATransfer =>
       'Looks like a transfer between your accounts';
+
+  @override
+  String get guestModeTitle => 'You\'re using Mero Paisa offline';
+
+  @override
+  String get guestModeBody =>
+      'Your data is saved only on this device. Sign in to back it up and sync it to your account.';
+
+  @override
+  String get signInToSync => 'Sign in to sync';
+
+  @override
+  String get guestFeatureLocked =>
+      'This feature needs an account. Sign in to sync to use it.';
+
+  @override
+  String get guestSignInHint =>
+      'Signing in will upload what you added as a guest to that account.';
+
+  @override
+  String get guestProfileSubtitle => 'Offline guest';
+
+  @override
+  String get deleteGuestData => 'Delete guest data';
+
+  @override
+  String get deleteGuestDataTitle => 'Delete guest data?';
+
+  @override
+  String get deleteGuestDataBody =>
+      'This permanently deletes the accounts, categories and transactions saved on this device. This can\'t be undone.';
 }

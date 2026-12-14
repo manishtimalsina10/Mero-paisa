@@ -12,6 +12,8 @@ import '../../../shared/widgets/async_state_views.dart';
 import '../domain/report_models.dart';
 import 'horizontal_bar_list.dart';
 import 'reports_providers.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../../shared/widgets/guest_locked_view.dart';
 
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
@@ -44,6 +46,9 @@ class ReportsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Server-only feature: in offline guest mode show the sign-in prompt
+    // instead, before any network-backed provider is watched.
+    if (ref.watch(isGuestProvider)) return GuestLockedScaffold(title: AppLocalizations.of(context).reportsTitle);
     final l10n = AppLocalizations.of(context);
     final anchor = ref.watch(reportAnchorMonthProvider);
     final bundleAsync = ref.watch(reportsBundleProvider);

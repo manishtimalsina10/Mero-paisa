@@ -10,6 +10,8 @@ import '../../dashboard/presentation/dashboard_providers.dart';
 import '../../transactions/presentation/transactions_providers.dart';
 import '../domain/detected_signal.dart';
 import 'detected_signals_providers.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../../shared/widgets/guest_locked_view.dart';
 
 /// A detected bank/wallet signal is never saved on its own -- the user
 /// always confirms (optionally editing the account/category) or dismisses
@@ -19,6 +21,9 @@ class ReviewQueueScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Server-only feature: in offline guest mode show the sign-in prompt
+    // instead, before any network-backed provider is watched.
+    if (ref.watch(isGuestProvider)) return GuestLockedScaffold(title: AppLocalizations.of(context).reviewDetectedTransactionsTitle);
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(detectedSignalsListProvider);
 

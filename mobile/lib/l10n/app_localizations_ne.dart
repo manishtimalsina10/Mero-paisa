@@ -630,4 +630,35 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get looksLikeATransfer =>
       'तपाईंका खाताहरू बीचको ट्रान्सफर जस्तो देखिन्छ';
+
+  @override
+  String get guestModeTitle => 'तपाईं मेरो पैसा अफलाइन प्रयोग गर्दै हुनुहुन्छ';
+
+  @override
+  String get guestModeBody =>
+      'तपाईंको डाटा यो डिभाइसमा मात्र सुरक्षित छ। ब्याकअप र खातामा सिंक गर्न साइन इन गर्नुहोस्।';
+
+  @override
+  String get signInToSync => 'सिंक गर्न साइन इन गर्नुहोस्';
+
+  @override
+  String get guestFeatureLocked =>
+      'यो सुविधाका लागि खाता चाहिन्छ। प्रयोग गर्न साइन इन गरेर सिंक गर्नुहोस्।';
+
+  @override
+  String get guestSignInHint =>
+      'साइन इन गर्दा तपाईंले अतिथिको रूपमा थपेका कुराहरू त्यो खातामा अपलोड हुनेछन्।';
+
+  @override
+  String get guestProfileSubtitle => 'अफलाइन अतिथि';
+
+  @override
+  String get deleteGuestData => 'अतिथि डाटा मेटाउनुहोस्';
+
+  @override
+  String get deleteGuestDataTitle => 'अतिथि डाटा मेटाउने?';
+
+  @override
+  String get deleteGuestDataBody =>
+      'यसले यो डिभाइसमा सुरक्षित खाता, वर्ग र कारोबारहरू स्थायी रूपमा मेटाउँछ। यो फिर्ता गर्न सकिँदैन।';
 }

@@ -10,12 +10,17 @@ import '../../../shared/widgets/async_state_views.dart';
 import '../../categories/presentation/categories_providers.dart';
 import '../domain/budget.dart';
 import 'budgets_providers.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../../../shared/widgets/guest_locked_view.dart';
 
 class BudgetsScreen extends ConsumerWidget {
   const BudgetsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Server-only feature: in offline guest mode show the sign-in prompt
+    // instead, before any network-backed provider is watched.
+    if (ref.watch(isGuestProvider)) return GuestLockedScaffold(title: AppLocalizations.of(context).budgetsTitle);
     final l10n = AppLocalizations.of(context);
     final summaryAsync = ref.watch(budgetsSummaryProvider);
     final categories = ref.watch(allCategoriesProvider).valueOrNull ?? const [];

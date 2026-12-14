@@ -9,6 +9,9 @@ class ApiException implements Exception {
   const ApiException(this.message, {this.statusCode});
 
   factory ApiException.fromDioException(DioException e) {
+    if (e.error is GuestModeNetworkBlocked) {
+      return const ApiException(GuestModeNetworkBlocked.message);
+    }
     switch (e.type) {
       case DioExceptionType.connectionError:
         return const ApiException('Could not reach the server. Check your connection and try again.');
@@ -48,6 +51,16 @@ class ApiException implements Exception {
     }
     return 'Something went wrong. Please try again.';
   }
+
+  @override
+  String toString() => message;
+}
+
+/// Attached to a request that [DioClient] refused to send because the app is
+/// in offline guest mode -- the request never leaves the device.
+class GuestModeNetworkBlocked implements Exception {
+  static const message = "You're in offline guest mode. Sign in to sync to use this feature.";
+  const GuestModeNetworkBlocked();
 
   @override
   String toString() => message;

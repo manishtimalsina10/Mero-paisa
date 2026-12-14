@@ -66,6 +66,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _continueAsGuest() async {
+    // Already a guest (came here via "Sign in to sync"): just go back.
+    if (ref.read(isGuestProvider)) {
+      context.canPop() ? context.pop() : context.go('/');
+      return;
+    }
     _beginSubmitting();
     try {
       await ref.read(authControllerProvider.notifier).continueAsGuest();
@@ -98,6 +103,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     style: Theme.of(context).textTheme.bodyMedium,
                     textAlign: TextAlign.center,
                   ),
+                  if (ref.watch(isGuestProvider)) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.guestSignInHint,
+                      key: const Key('guestSignInHint'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   const SizedBox(height: 32),
                   TextFormField(
                     controller: _emailController,

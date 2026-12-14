@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 
 import 'api_config.dart';
+import 'api_exception.dart';
 import '../storage/secure_storage.dart';
 
 /// Wraps a configured [Dio] instance with auth-token attachment and
@@ -10,6 +11,11 @@ import '../storage/secure_storage.dart';
 class DioClient {
   final SecureStorage _storage;
   final void Function() onSessionExpired;
+
+  /// Returns true while the app is in offline guest mode. Every request is
+  /// then rejected before it is sent -- a hard guarantee that guest mode
+  /// makes zero network calls, even from a screen that forgot to check.
+  final bool Function() isNetworkBlocked;
   late final Dio dio;
 
   /// Plain client with no interceptors, used only to call `/auth/refresh`
@@ -19,7 +25,9 @@ class DioClient {
 
   Future<String?>? _refreshInFlight;
 
-  DioClient({required SecureStorage storage, required this.onSessionExpired}) : _storage = storage {
+  DioClient({required SecureStorage storage, required this.onSessionExpired, bool Function()? isNetworkBlocked})
+      : _storage = storage,
+        isNetworkBlocked = isNetworkBlocked ?? (() => false) {
     final baseOptions = BaseOptions(
       baseUrl: ApiConfig.baseUrl,
       // The free hosting tier this talks to can take 30-60s to wake up after
@@ -35,6 +43,16 @@ class DioClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          if (this.isNetworkBlocked()) {
+            handler.reject(
+              DioException(
+                requestOptions: options,
+                type: DioExceptionType.cancel,
+                error: const GuestModeNetworkBlocked(),
+              ),
+            );
+            return;
+          }
           final token = await _storage.readAccessToken();
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
