@@ -11,6 +11,7 @@ import '../../features/budgets/presentation/budget_form_screen.dart';
 import '../../features/budgets/presentation/budgets_screen.dart';
 import '../../features/categories/presentation/categories_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/detected_signals/presentation/review_queue_screen.dart';
 import '../../features/loans/presentation/loan_detail_screen.dart';
 import '../../features/loans/presentation/loan_form_screen.dart';
 import '../../features/loans/presentation/loans_screen.dart';
@@ -90,6 +91,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/categories', builder: (context, state) => const CategoriesScreen()),
       GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
       GoRoute(path: '/reports', builder: (context, state) => const ReportsScreen()),
+      GoRoute(path: '/detected-signals', builder: (context, state) => const ReviewQueueScreen()),
     ],
   );
 });

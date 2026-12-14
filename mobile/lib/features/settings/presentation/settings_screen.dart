@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../detected_signals/presentation/notification_capture_controller.dart';
 import '../../messaging/presentation/messaging_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -104,6 +105,18 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _showConnectMessagingBotDialog(context, ref),
           ),
+          ListTile(
+            leading: const Icon(Icons.notifications_active_outlined),
+            title: Text(l10n.detectTransactionsFromNotifications),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showNotificationDetectionDialog(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(Icons.fact_check_outlined),
+            title: Text(l10n.reviewDetectedTransactionsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/detected-signals'),
+          ),
           const Divider(),
           ListTile(
             title: Text(l10n.theme),
@@ -162,6 +175,96 @@ class SettingsScreen extends ConsumerWidget {
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.ok))],
       ),
+    );
+  }
+
+  Future<void> _showNotificationDetectionDialog(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final addController = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (dialogContext, setState) {
+            final captureState = ref.watch(notificationCaptureControllerProvider);
+            return AlertDialog(
+              title: Text(l10n.detectTransactionsFromNotifications),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.notificationDetectionExplainer),
+                    const SizedBox(height: 12),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.enabled),
+                      value: captureState.enabled,
+                      onChanged: (value) async {
+                        if (value) {
+                          final granted = await ref.read(notificationCaptureControllerProvider.notifier).enable();
+                          if (!granted && dialogContext.mounted) {
+                            ScaffoldMessenger.of(
+                              dialogContext,
+                            ).showSnackBar(SnackBar(content: Text(l10n.notificationAccessDenied)));
+                          }
+                        } else {
+                          await ref.read(notificationCaptureControllerProvider.notifier).disable();
+                        }
+                        setState(() {});
+                      },
+                    ),
+                    const Divider(),
+                    Text(l10n.detectionSources, style: Theme.of(dialogContext).textTheme.labelLarge),
+                    const SizedBox(height: 8),
+                    ...defaultNotificationSenders.map((s) => Text('• $s (eSewa/Khalti/SMS)')),
+                    ...captureState.customSenders.map(
+                      (s) => Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text('• $s')),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 18),
+                              onPressed: () async {
+                                await ref.read(notificationCaptureControllerProvider.notifier).removeCustomSender(s);
+                                setState(() {});
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: addController,
+                            decoration: InputDecoration(labelText: l10n.addBankAppPackageName, isDense: true),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.add),
+                          onPressed: () async {
+                            await ref
+                                .read(notificationCaptureControllerProvider.notifier)
+                                .addCustomSender(addController.text);
+                            addController.clear();
+                            setState(() {});
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.ok))],
+            );
+          },
+        );
+      },
     );
   }
 

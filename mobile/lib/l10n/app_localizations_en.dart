@@ -581,4 +581,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteYourAccountBody =>
       'This permanently deletes your account and all its data -- accounts, transactions, budgets, and loans. This cannot be undone.';
+
+  @override
+  String get detectTransactionsFromNotifications =>
+      'Detect transactions from notifications';
+
+  @override
+  String get notificationDetectionExplainer =>
+      'Mero Paisa can read bank/eSewa/Khalti notifications to suggest transactions -- nothing is saved until you confirm it below.';
+
+  @override
+  String get enabled => 'Enabled';
+
+  @override
+  String get notificationAccessDenied => 'Notification access wasn\'t granted.';
+
+  @override
+  String get detectionSources => 'Reading notifications from:';
+
+  @override
+  String get addBankAppPackageName => 'Add bank app package name';
+
+  @override
+  String get reviewDetectedTransactionsTitle => 'Review detected transactions';
+
+  @override
+  String get noDetectedTransactionsPending =>
+      'No detected transactions waiting for review.';
+
+  @override
+  String get couldNotParseThisMessage =>
+      'Couldn\'t understand this message -- you can still dismiss it.';
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get confirmDetectedTransaction => 'Confirm transaction';
+
+  @override
+  String get confirmDetectedTransfer => 'Confirm transfer';
+
+  @override
+  String get looksLikeATransfer =>
+      'Looks like a transfer between your accounts';
 }

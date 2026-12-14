@@ -12,6 +12,7 @@ from app.modules.attachments import models as attachments_models  # noqa: F401
 from app.modules.auth import models as auth_models  # noqa: F401
 from app.modules.budgets import models as budgets_models  # noqa: F401
 from app.modules.categories import models as categories_models  # noqa: F401
+from app.modules.detected_signals import models as detected_signals_models  # noqa: F401
 from app.modules.idempotency import models as idempotency_models  # noqa: F401
 from app.modules.loans import models as loans_models  # noqa: F401
 from app.modules.messaging import models as messaging_models  # noqa: F401

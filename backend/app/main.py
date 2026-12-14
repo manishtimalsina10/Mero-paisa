@@ -10,6 +10,7 @@ from app.modules.attachments.router import router as attachments_router
 from app.modules.auth.router import router as auth_router
 from app.modules.budgets.router import router as budgets_router
 from app.modules.categories.router import router as categories_router
+from app.modules.detected_signals.router import router as detected_signals_router
 from app.modules.loans.router import router as loans_router
 from app.modules.messaging.router import router as messaging_router
 from app.modules.notifications.router import router as notifications_router
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
         notifications_router,
         voice_router,
         messaging_router,
+        detected_signals_router,
     ):
         app.include_router(router)
 

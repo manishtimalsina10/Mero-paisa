@@ -241,5 +241,20 @@
   "logOutTitle": "Log out?",
   "deleteAccountAction": "Delete account",
   "deleteYourAccountTitle": "Delete your account?",
-  "deleteYourAccountBody": "This permanently deletes your account and all its data -- accounts, transactions, budgets, and loans. This cannot be undone."
+  "deleteYourAccountBody": "This permanently deletes your account and all its data -- accounts, transactions, budgets, and loans. This cannot be undone.",
+
+  "detectTransactionsFromNotifications": "Detect transactions from notifications",
+  "notificationDetectionExplainer": "Mero Paisa can read bank/eSewa/Khalti notifications to suggest transactions -- nothing is saved until you confirm it below.",
+  "enabled": "Enabled",
+  "notificationAccessDenied": "Notification access wasn't granted.",
+  "detectionSources": "Reading notifications from:",
+  "addBankAppPackageName": "Add bank app package name",
+  "reviewDetectedTransactionsTitle": "Review detected transactions",
+  "noDetectedTransactionsPending": "No detected transactions waiting for review.",
+  "couldNotParseThisMessage": "Couldn't understand this message -- you can still dismiss it.",
+  "dismiss": "Dismiss",
+  "confirm": "Confirm",
+  "confirmDetectedTransaction": "Confirm transaction",
+  "confirmDetectedTransfer": "Confirm transfer",
+  "looksLikeATransfer": "Looks like a transfer between your accounts"
 }

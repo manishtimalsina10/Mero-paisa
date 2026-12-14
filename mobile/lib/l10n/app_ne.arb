@@ -193,5 +193,20 @@
   "logOutTitle": "लगआउट गर्ने हो?",
   "deleteAccountAction": "खाता मेटाउनुहोस्",
   "deleteYourAccountTitle": "आफ्नो खाता मेटाउने हो?",
-  "deleteYourAccountBody": "यसले तपाईंको खाता र सबै डाटा — खाताहरू, कारोबारहरू, बजेटहरू, र ऋणहरू — सधैंका लागि मेटाउँछ। यो फिर्ता लिन सकिँदैन।"
+  "deleteYourAccountBody": "यसले तपाईंको खाता र सबै डाटा — खाताहरू, कारोबारहरू, बजेटहरू, र ऋणहरू — सधैंका लागि मेटाउँछ। यो फिर्ता लिन सकिँदैन।",
+
+  "detectTransactionsFromNotifications": "सूचनाबाट कारोबार पत्ता लगाउनुहोस्",
+  "notificationDetectionExplainer": "मेरो पैसाले बैंक/इसेवा/खल्ती सूचनाहरू पढेर कारोबार सुझाव दिन सक्छ -- तपाईंले तल पुष्टि नगरेसम्म केही पनि सेभ हुँदैन।",
+  "enabled": "सक्रिय",
+  "notificationAccessDenied": "सूचना पहुँच स्वीकृत भएन।",
+  "detectionSources": "यी एपहरूबाट सूचना पढ्दै:",
+  "addBankAppPackageName": "बैंक एपको प्याकेज नाम थप्नुहोस्",
+  "reviewDetectedTransactionsTitle": "पत्ता लागेका कारोबारहरू समीक्षा गर्नुहोस्",
+  "noDetectedTransactionsPending": "समीक्षाका लागि कुनै पत्ता लागेको कारोबार छैन।",
+  "couldNotParseThisMessage": "यो म्यासेज बुझ्न सकिएन -- तपाईं यसलाई हटाउन सक्नुहुन्छ।",
+  "dismiss": "हटाउनुहोस्",
+  "confirm": "पुष्टि गर्नुहोस्",
+  "confirmDetectedTransaction": "कारोबार पुष्टि गर्नुहोस्",
+  "confirmDetectedTransfer": "ट्रान्सफर पुष्टि गर्नुहोस्",
+  "looksLikeATransfer": "तपाईंका खाताहरू बीचको ट्रान्सफर जस्तो देखिन्छ"
 }

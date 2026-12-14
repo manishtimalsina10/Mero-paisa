@@ -18,6 +18,7 @@ class TransactionType(str, enum.Enum):
 class TransactionSource(str, enum.Enum):
     manual = "manual"
     voice = "voice"
+    detected = "detected"
 
 
 class Transaction(UUIDPKMixin, TimestampMixin, Base):

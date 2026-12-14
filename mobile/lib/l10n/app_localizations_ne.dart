@@ -582,4 +582,52 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get deleteYourAccountBody =>
       'यसले तपाईंको खाता र सबै डाटा — खाताहरू, कारोबारहरू, बजेटहरू, र ऋणहरू — सधैंका लागि मेटाउँछ। यो फिर्ता लिन सकिँदैन।';
+
+  @override
+  String get detectTransactionsFromNotifications =>
+      'सूचनाबाट कारोबार पत्ता लगाउनुहोस्';
+
+  @override
+  String get notificationDetectionExplainer =>
+      'मेरो पैसाले बैंक/इसेवा/खल्ती सूचनाहरू पढेर कारोबार सुझाव दिन सक्छ -- तपाईंले तल पुष्टि नगरेसम्म केही पनि सेभ हुँदैन।';
+
+  @override
+  String get enabled => 'सक्रिय';
+
+  @override
+  String get notificationAccessDenied => 'सूचना पहुँच स्वीकृत भएन।';
+
+  @override
+  String get detectionSources => 'यी एपहरूबाट सूचना पढ्दै:';
+
+  @override
+  String get addBankAppPackageName => 'बैंक एपको प्याकेज नाम थप्नुहोस्';
+
+  @override
+  String get reviewDetectedTransactionsTitle =>
+      'पत्ता लागेका कारोबारहरू समीक्षा गर्नुहोस्';
+
+  @override
+  String get noDetectedTransactionsPending =>
+      'समीक्षाका लागि कुनै पत्ता लागेको कारोबार छैन।';
+
+  @override
+  String get couldNotParseThisMessage =>
+      'यो म्यासेज बुझ्न सकिएन -- तपाईं यसलाई हटाउन सक्नुहुन्छ।';
+
+  @override
+  String get dismiss => 'हटाउनुहोस्';
+
+  @override
+  String get confirm => 'पुष्टि गर्नुहोस्';
+
+  @override
+  String get confirmDetectedTransaction => 'कारोबार पुष्टि गर्नुहोस्';
+
+  @override
+  String get confirmDetectedTransfer => 'ट्रान्सफर पुष्टि गर्नुहोस्';
+
+  @override
+  String get looksLikeATransfer =>
+      'तपाईंका खाताहरू बीचको ट्रान्सफर जस्तो देखिन्छ';
 }

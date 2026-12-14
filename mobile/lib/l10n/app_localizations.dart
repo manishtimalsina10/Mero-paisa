@@ -1159,6 +1159,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This permanently deletes your account and all its data -- accounts, transactions, budgets, and loans. This cannot be undone.'**
   String get deleteYourAccountBody;
+
+  /// No description provided for @detectTransactionsFromNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect transactions from notifications'**
+  String get detectTransactionsFromNotifications;
+
+  /// No description provided for @notificationDetectionExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Mero Paisa can read bank/eSewa/Khalti notifications to suggest transactions -- nothing is saved until you confirm it below.'**
+  String get notificationDetectionExplainer;
+
+  /// No description provided for @enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get enabled;
+
+  /// No description provided for @notificationAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification access wasn\'t granted.'**
+  String get notificationAccessDenied;
+
+  /// No description provided for @detectionSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading notifications from:'**
+  String get detectionSources;
+
+  /// No description provided for @addBankAppPackageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bank app package name'**
+  String get addBankAppPackageName;
+
+  /// No description provided for @reviewDetectedTransactionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review detected transactions'**
+  String get reviewDetectedTransactionsTitle;
+
+  /// No description provided for @noDetectedTransactionsPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No detected transactions waiting for review.'**
+  String get noDetectedTransactionsPending;
+
+  /// No description provided for @couldNotParseThisMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t understand this message -- you can still dismiss it.'**
+  String get couldNotParseThisMessage;
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @confirmDetectedTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm transaction'**
+  String get confirmDetectedTransaction;
+
+  /// No description provided for @confirmDetectedTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm transfer'**
+  String get confirmDetectedTransfer;
+
+  /// No description provided for @looksLikeATransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like a transfer between your accounts'**
+  String get looksLikeATransfer;
 }
 
 class _AppLocalizationsDelegate
