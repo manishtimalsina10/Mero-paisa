@@ -117,6 +117,33 @@ def test_signals_outside_correlation_window_do_not_pair(client, auth_headers):
         db.close()
 
 
+def test_credit_pairs_with_the_amount_matching_debit_not_just_the_closest_in_time(client, auth_headers):
+    now = datetime.now(timezone.utc)
+    # Two unrelated debits land at the same instant; only the 500 one is
+    # actually the other half of the transfer the 500 credit belongs to.
+    unrelated_debit = _ingest(client, auth_headers, "Rs. 250 debited for Daraz purchase.", now, sender="com.f1soft.esewa")
+    transfer_debit = _ingest(client, auth_headers, "Rs. 500 debited from your a/c to eSewa.", now, sender="NIC Asia Bank")
+    credit = _ingest(
+        client, auth_headers, "Rs. 500 credited to your eSewa wallet.", now + timedelta(minutes=1), sender="eSewa"
+    )
+
+    db = SessionLocal()
+    try:
+        unrelated_row = db.get(DetectedSignal, uuid.UUID(unrelated_debit["id"]))
+        transfer_debit_row = db.get(DetectedSignal, uuid.UUID(transfer_debit["id"]))
+        credit_row = db.get(DetectedSignal, uuid.UUID(credit["id"]))
+
+        assert unrelated_row.status == SignalStatus.unmatched
+        assert unrelated_row.paired_signal_id is None
+
+        assert transfer_debit_row.status == SignalStatus.matched
+        assert credit_row.status == SignalStatus.matched
+        assert transfer_debit_row.paired_signal_id == credit_row.id
+        assert credit_row.paired_signal_id == transfer_debit_row.id
+    finally:
+        db.close()
+
+
 def test_confirm_unmatched_signal_creates_a_transaction(client, auth_headers):
     user_id = _get_user_id()
     account_id = _seed_account(user_id, "eSewa", AccountType.esewa)

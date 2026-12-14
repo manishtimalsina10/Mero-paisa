@@ -57,7 +57,7 @@ def _try_pair(db: Session, user_id: uuid.UUID, signal: DetectedSignal) -> None:
     window_start = signal.detected_at - CORRELATION_WINDOW
     window_end = signal.detected_at + CORRELATION_WINDOW
 
-    candidate = db.scalar(
+    candidates = db.scalars(
         select(DetectedSignal)
         .where(
             DetectedSignal.user_id == user_id,
@@ -70,7 +70,14 @@ def _try_pair(db: Session, user_id: uuid.UUID, signal: DetectedSignal) -> None:
         )
         .order_by(DetectedSignal.detected_at.desc())
     )
-    if candidate is None or abs(candidate.parsed_amount - signal.parsed_amount) > _AMOUNT_TOLERANCE:
+    # Several opposite-direction signals can land in the same window (e.g. two
+    # unrelated debits before a credit arrives) -- take the most recent one
+    # whose amount actually matches, not just the most recent one overall.
+    candidate = next(
+        (c for c in candidates if abs(c.parsed_amount - signal.parsed_amount) <= _AMOUNT_TOLERANCE),
+        None,
+    )
+    if candidate is None:
         return
 
     signal.status = SignalStatus.matched
