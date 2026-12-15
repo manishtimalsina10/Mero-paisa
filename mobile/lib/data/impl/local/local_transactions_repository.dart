@@ -71,6 +71,7 @@ class LocalTransactionsRepository implements TransactionsRepository {
     final cleanDescription = LocalRules.description(edited.description);
     return _source.write((d) {
       final previous = LocalRules.liveTransaction(d, edited.id);
+      _rejectSyncedTransfer(d, previous);
       _validate(
         d,
         type: edited.type,
@@ -79,13 +80,35 @@ class LocalTransactionsRepository implements TransactionsRepository {
         toAccountId: edited.toAccountId,
         categoryId: edited.categoryId,
       );
+      final now = _now();
+      if (edited.type != previous.type && d.remoteIds.containsKey(previous.id)) {
+        // The server can't change a transaction's type, so a synced one is
+        // replaced: the old record is deleted and a new one (new id) added.
+        final replacement = edited.copyWith(
+          id: newId(),
+          createdAt: previous.createdAt,
+          source: previous.source,
+          date: dateOnly(edited.date),
+          description: cleanDescription,
+          notes: LocalRules.notes(edited.notes),
+          updatedAt: now,
+          deletedAt: null,
+          syncStatus: SyncStatus.pending,
+        );
+        _applyAll(
+          d,
+          [previous.copyWith(deletedAt: now, updatedAt: now, syncStatus: SyncStatus.pending), replacement],
+          previous: [previous],
+        );
+        return replacement;
+      }
       final record = edited.copyWith(
         createdAt: previous.createdAt,
         source: previous.source,
         date: dateOnly(edited.date),
         description: cleanDescription,
         notes: LocalRules.notes(edited.notes),
-        updatedAt: _now(),
+        updatedAt: now,
         deletedAt: null,
         syncStatus: SyncStatus.pending,
       );
@@ -97,22 +120,36 @@ class LocalTransactionsRepository implements TransactionsRepository {
   @override
   Future<void> delete(String id) => _source.write((d) {
         final previous = LocalRules.liveTransaction(d, id);
+        _rejectSyncedTransfer(d, previous);
         final now = _now();
         _apply(d, previous.copyWith(deletedAt: now, updatedAt: now, syncStatus: SyncStatus.pending), previous: previous);
       });
 
+  /// The server keeps transfers as permanent records (no edit or delete), so
+  /// once one is uploaded it is fixed here too.
+  static void _rejectSyncedTransfer(LocalSnapshot d, TxnRecord previous) {
+    if (previous.type == TxnType.transfer && d.remoteIds.containsKey(previous.id)) {
+      throw const RepositoryException(
+        RepositoryErrorCode.notAllowed,
+        "A synced transfer can't be changed. Add a transfer the other way to undo it.",
+      );
+    }
+  }
+
   /// Stores [record] in the working copy, then rejects the whole write if an
   /// affected account ends below zero *and* lower than it was. (An account
   /// that was already negative, e.g. from old data, can still be improved.)
-  void _apply(LocalSnapshot d, TxnRecord record, {required TxnRecord? previous}) {
+  void _apply(LocalSnapshot d, TxnRecord record, {required TxnRecord? previous}) =>
+      _applyAll(d, [record], previous: [?previous]);
+
+  void _applyAll(LocalSnapshot d, List<TxnRecord> records, {required List<TxnRecord> previous}) {
     final affected = {
-      record.accountId,
-      ?record.toAccountId,
-      if (previous != null) previous.accountId,
-      if (previous != null) ?previous.toAccountId,
+      for (final r in [...records, ...previous]) ...[r.accountId, ?r.toAccountId],
     };
     final before = {for (final id in affected) id: d.balanceOf(id)};
-    d.transactions[record.id] = record;
+    for (final record in records) {
+      d.transactions[record.id] = record;
+    }
     for (final id in affected) {
       final after = d.balanceOf(id);
       if (after < 0 && after < before[id]!) {

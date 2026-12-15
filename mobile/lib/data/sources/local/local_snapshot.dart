@@ -31,6 +31,9 @@ class LocalSnapshot {
   /// Local id -> server id, for records the server knows under another id.
   final Map<String, String> remoteIds;
 
+  /// Local id -> why the server rejected the record (its status is `failed`).
+  final Map<String, String> syncErrors;
+
   LocalSnapshot({
     this.sessionMode = SessionMode.signedOut,
     this.user,
@@ -38,10 +41,12 @@ class LocalSnapshot {
     Map<String, Category>? categories,
     Map<String, TxnRecord>? transactions,
     Map<String, String>? remoteIds,
+    Map<String, String>? syncErrors,
   })  : accounts = accounts ?? {},
         categories = categories ?? {},
         transactions = transactions ?? {},
-        remoteIds = remoteIds ?? {};
+        remoteIds = remoteIds ?? {},
+        syncErrors = syncErrors ?? {};
 
   factory LocalSnapshot.empty() => LocalSnapshot();
 
@@ -68,6 +73,7 @@ class LocalSnapshot {
         categories: Map.of(categories),
         transactions: Map.of(transactions),
         remoteIds: Map.of(remoteIds),
+        syncErrors: Map.of(syncErrors),
       );
 
   /// Opening balance plus every non-deleted transaction touching [accountId].
@@ -129,6 +135,7 @@ class LocalSnapshot {
       categories: {for (final r in rows('categories')) r['id'] as String: Category.fromJson(r)},
       transactions: {for (final r in rows('transactions')) r['id'] as String: TxnRecord.fromJson(r)},
       remoteIds: ((json['remote_ids'] as Map?) ?? const {}).map((k, v) => MapEntry(k as String, v as String)),
+      syncErrors: ((json['sync_errors'] as Map?) ?? const {}).map((k, v) => MapEntry(k as String, v as String)),
     );
   }
 
@@ -139,5 +146,6 @@ class LocalSnapshot {
         'categories': [for (final c in categories.values) c.toJson()],
         'transactions': [for (final t in transactions.values) t.toJson()],
         'remote_ids': remoteIds,
+        if (syncErrors.isNotEmpty) 'sync_errors': syncErrors,
       };
 }

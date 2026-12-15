@@ -34,5 +34,8 @@ Object remoteError(Object error, {bool unauthorizedIsSession = true}) {
   }
   if (status == 404) return RepositoryException(RepositoryErrorCode.notFound, api.message);
   if (status == 409) return RepositoryException(RepositoryErrorCode.conflict, api.message);
+  if (api.message.startsWith('Insufficient balance')) {
+    return RepositoryException(RepositoryErrorCode.insufficientBalance, api.message);
+  }
   return RepositoryException(RepositoryErrorCode.validation, api.message);
 }

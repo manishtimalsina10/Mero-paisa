@@ -386,6 +386,7 @@ class AppSessionRepository implements SessionRepository {
     d.transactions.clear();
     d.categories.clear();
     d.remoteIds.clear();
+    d.syncErrors.clear();
     d.user = null;
     d.sessionMode = SessionMode.signedOut;
   }
