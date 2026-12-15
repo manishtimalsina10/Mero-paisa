@@ -59,7 +59,9 @@ abstract class TransactionsRepository {
 
   /// Saves an edited copy (`existing.copyWith(...)`). The repository keeps
   /// `id`, `createdAt` and `source`, sets `updatedAt` and `syncStatus`, and
-  /// re-validates like [create].
+  /// re-validates like [create]. Use the returned record afterwards: when a
+  /// transaction already synced to the server changes type, it is replaced
+  /// by a new record with a new `id`.
   Future<TxnRecord> update(TxnRecord edited);
 
   /// Soft delete; rejected with `insufficientBalance` if removing an income
